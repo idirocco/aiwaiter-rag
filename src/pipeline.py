@@ -10,19 +10,30 @@ def _check():
     print(f"PDF to process: {find_pdf().name}")
 
 
+def _run_on_pdf(run):
+    try:
+        run(find_pdf())
+    except ValueError as error:
+        raise SystemExit(f"Could not process the PDF: {error}")
+
+
 def _parse():
     from src.parser_comparison import compare_parsers
 
-    try:
-        compare_parsers(find_pdf())
-    except ValueError as error:
-        raise SystemExit(f"Could not parse the PDF: {error}")
+    _run_on_pdf(compare_parsers)
+
+
+def _chunk():
+    from src.chunk_report import report_chunks
+
+    _run_on_pdf(report_chunks)
 
 
 # name: (help text, needs API key, function). Later steps are added here as they are built.
 STEPS = {
     "check": ("verify packages, NLTK data, PDF and API key (makes no API calls)", True, _check),
     "parse": ("compare the three PDF parsers and save their text", False, _parse),
+    "chunk": ("split the text four ways and save the chunks", False, _chunk),
 }
 
 

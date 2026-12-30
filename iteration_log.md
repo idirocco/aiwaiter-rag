@@ -7,6 +7,7 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 | 1 | Main PDF: menu to food safety textbook | ~35,300 characters | 75,696 characters after parsing | Keep |
 | 2 | Rebuild paragraphs and tables from word positions | 11/25 facts paired, 0/25 separate | 25/25 and 25/25 | Keep |
 | 3 | Compare the three parsers on the same facts | N/A | pdfplumber 25/25, PyMuPDF 25/25, pypdf 8/25 separate | Keep pdfplumber |
+| 4 | Chunk the text four ways | N/A | 368 / 184 / 196 / 113 chunks | Keep all four for the grid |
 
 ### Iteration 1: Switch the main PDF
 - **Date**: 2026-12-30
@@ -48,8 +49,32 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - **Next step**: Step 3, chunking. After Step 7, test pdfplumber against pypdf on retrieval, using the same questions matched by fact or page. Guess to test: pypdf loses more with sentence and semantic chunking than with fixed-size.
 
 **Limits of the fact check**
-- Claude wrote the facts from page images; a person has not checked them yet.
+- Claude wrote the facts from page images; the author checked all 25 against the PDF on 2026-12-30.
 - One book and 25 facts, chosen after tuning the parser on some of the same pages, so the scores are probably generous. Adding facts from other pages would be fairer.
 - pdfplumber and PyMuPDF share the same clean-up code, so matching results do not show the libraries are equal in general.
 - It measures text quality, not retrieval quality.
 - Known defects it does not cover: table rows split across pages 62-63 and 64-65, and a few sentences interrupted by figures or footnotes.
+
+### Iteration 4: Chunk the text four ways
+- **Date**: 2026-12-30
+- **Change**: Added fixed-size, sentence and semantic chunking (`python -m src.pipeline chunk`).
+- **Hypothesis**: Sentence and semantic chunks keep facts whole that fixed-size chunks cut.
+- **Result**:
+
+  | Config | Chunks | Avg length | Max tokens | Clean boundaries | Facts whole |
+  |---|---:|---:|---:|---:|---:|
+  | fixed_256 | 368 | 252 chars | 96 | 1% | 18/25 |
+  | fixed_512 | 184 | 508 chars | 176 | 1% | 24/25 |
+  | sentence_5 | 196 | 487 chars | 479 | 100% | 25/25 |
+  | semantic_300 | 113 | 668 chars | 300 | 100% | 25/25 |
+
+  "Facts whole" counts the parser facts that fit in one chunk. All configs cover all of the text, and a rerun gave identical chunks and IDs.
+- **Decision**: Keep all four. The semantic settings (25th percentile, 30-token minimum) were chosen from chunk structure, before any retrieval result.
+- **Next step**: Step 4, embeddings and FAISS.
+
+**Notes**
+- Larger chunks keep facts whole partly because they are larger: fixed_512 beats fixed_256 with equally rough boundaries. Clean boundaries are guaranteed by design for the sentence and semantic configs.
+- Fewer chunks make search easier: a random guess gets Recall@5 of 4.4% with 113 chunks, but 1.4% with 368.
+- Semantic chunking is not perfect. Averaged word vectors are a weak topic signal, so some chunks span two topics and some tables are split from their header row.
+- The beef stew recipe is printed several times, so a few chunks have identical text. Step 5 must not write questions from them.
+- Fixed a parsing defect found here: a sentence continuing on the next page with an opening bracket was split. pdfplumber's text went from 75,696 to 75,695 characters; fact scores did not change.

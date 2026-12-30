@@ -2,7 +2,7 @@
 
 A retrieval-augmented generation (RAG) pipeline for PDF documents that finds its best setup by measurement. It is designed to compare 24 combinations of chunking, embedding model and retrieval method on the PDF you give it. It is being developed with a restaurant food safety textbook.
 
-> **Status: early development.** The scaffold and PDF parsing (steps 1 and 2 of 9) are built. Chunking, retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
+> **Status: early development.** The scaffold, PDF parsing and chunking (steps 1 to 3 of 9) are built. Embedding, retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
 
 ## How it will work
 
@@ -69,13 +69,19 @@ Check that the packages, NLTK data, PDF and API key are in place, and see which 
 python -m src.pipeline check
 ```
 
-Compare the three PDF parsers and save their text to `output/parsing/`. This needs no API key. For the textbook, it also scores each parser on 25 facts (`data/parser_facts.json`), which Claude wrote from images of the PDF pages:
+Compare the three PDF parsers and save their text to `output/parsing/`. This needs no API key. For the textbook, it also scores each parser on 25 facts (`data/parser_facts.json`), which Claude wrote from images of the PDF pages and the author checked:
 
 ```bash
 python -m src.pipeline parse
 ```
 
 `PAGE_RANGE` in `src/config.py` is set to `(6, 74)`, which leaves out the textbook's front and back matter. **If you use another PDF, change it**, or set it to `None` to index every page.
+
+Split the text four ways, check the boundaries and save the chunks to `output/chunks/`. This needs no API key:
+
+```bash
+python -m src.pipeline chunk
+```
 
 Run the tests:
 
@@ -95,6 +101,8 @@ src/
   parsers.py            PDF text extraction with three libraries
   parser_facts.py       Fact check for the parsers
   parser_comparison.py  Side-by-side parser report
+  chunkers.py           Fixed-size, sentence and semantic chunking
+  chunk_report.py       Chunk counts, boundary checks and samples
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
@@ -108,7 +116,7 @@ iteration_log.md        Measured results and decisions
 
 - [x] 1. Scaffold
 - [x] 2. PDF parsing with pdfplumber, pypdf and PyMuPDF
-- [ ] 3. Chunking
+- [x] 3. Chunking
 - [ ] 4. Embeddings and FAISS index
 - [ ] 5. Synthetic question generation, checked by an LLM judge
 - [ ] 6. BM25, vector and hybrid retrieval

@@ -31,6 +31,11 @@ CHUNKING_CONFIGS = {
     "sentence_5": ChunkingConfig(parser=PARSER, chunker="sentence", chunk_size=5, overlap=1),
     "semantic_300": ChunkingConfig(parser=PARSER, chunker="semantic", chunk_size=300, overlap=0),
 }
+# semantic_300 starts a new chunk where neighboring sentences are less similar than this
+# percentile of the document, unless the current chunk is still under the minimum size.
+SEMANTIC_SPLIT_PERCENTILE = 25
+SEMANTIC_MIN_TOKENS = 30
+
 EMBEDDING_DIMENSIONS = {
     "text-embedding-3-small": 1536,
     "text-embedding-3-large": 3072,

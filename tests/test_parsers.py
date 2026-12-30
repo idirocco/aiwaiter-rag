@@ -131,14 +131,15 @@ def test_line_break_hyphens(tmp_path, parser):
 
 
 @pytest.mark.parametrize("parser", READERS)
-def test_sentence_continues_across_pages(tmp_path, parser):
+@pytest.mark.parametrize("continuation", ["reaches the safe temperature. ", "(60°C) stays hot. "])
+def test_sentence_continues_across_pages(tmp_path, parser, continuation):
     path = make_pdf(tmp_path / "a.pdf", [
         [(72, 100, FILLER), (72, 114, "Reheat the soup until it")],
-        [(72, 100, "reaches the safe temperature. " + FILLER)],
+        [(72, 100, continuation + FILLER)],
     ])
     document = parse(path, parser, None)
-    assert "until it reaches the safe" in document.text
-    assert document.page_at(document.text.index("reaches")) == 2
+    assert f"until it {continuation}" in document.text
+    assert document.page_at(document.text.index(continuation)) == 2
 
 
 @pytest.mark.parametrize("parser", LAYOUT_PARSERS)

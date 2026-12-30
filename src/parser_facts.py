@@ -27,7 +27,7 @@ def _pattern(part):
     return re.compile(rf"(?<!\w){re.escape(part)}(?!\w)")
 
 
-def _paired(fact, text):
+def is_paired(fact, text):
     """Whether the parts appear in order, with no rival text between them."""
     first, *rest = map(_pattern, fact.parts)
     for start in first.finditer(text):
@@ -48,9 +48,9 @@ def check_fact(fact: ParserFact, document: ParsedDocument) -> dict[str, bool]:
     page = document.page_text(fact.page)
     text = " ".join(page.split())
     readable = all(_pattern(part).search(text) for part in fact.parts)
-    paired = readable and _paired(fact, text)
+    paired = readable and is_paired(fact, text)
     separate = paired and any(
-        _paired(fact, block) and not any(rival in block for rival in fact.rivals)
+        is_paired(fact, block) and not any(rival in block for rival in fact.rivals)
         for block in page.split(BLOCK_SEPARATOR)
     )
     return dict(zip(CHECKS, (readable, paired, separate)))

@@ -290,7 +290,7 @@ def _continues(previous, block):
     """Whether a page's first block carries on the sentence that ended the previous page."""
     return (
         not previous.is_table_row and not block.is_table_row
-        and previous.text[-1] not in ".!?:" and block.text[0].islower() and not LIST_ITEM.match(block.text)
+        and previous.text[-1] not in ".!?:" and (block.text[0].islower() or block.text[0] == "(") and not LIST_ITEM.match(block.text)
     )
 
 

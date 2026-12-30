@@ -94,7 +94,7 @@ Each step starts only when requested and ends with a check that must pass before
 | `fixed_256` | 256 chars, 50 overlap, cut at word boundaries |
 | `fixed_512` | 512 chars, 100 overlap, cut at word boundaries |
 | `sentence_5` | 5 units, 1 overlap. A unit is an NLTK sentence, a bullet, or a table row |
-| `semantic_300` | Split where spaCy similarity between adjacent units drops; max 300 tokens |
+| `semantic_300` | Keep headings and lead-ins with the text after them. Split where spaCy similarity between adjacent units drops (below the 25th percentile) once a chunk has 30 tokens; max 300 tokens |
 
 - Invariant: `doc.text[start_char:end_char] == chunk.text`.
 - IDs are deterministic UUIDs (from document hash, config, position), so caches and QA stay valid across reruns.
@@ -108,6 +108,8 @@ Each step starts only when requested and ends with a check that must pass before
 **Check:** dimensions are 1536 and 3072; a second run makes zero API calls; CRUD tests pass.
 
 ### Step 5: Synthetic QA
+- Never write questions from chunks whose text, or key facts, repeat elsewhere: the beef stew recipe is printed several times, so the right chunk would be ambiguous.
+- Never write questions whose answer lies entirely in text shared with a neighboring chunk (the overlap), since both chunks would be right but only one would count.
 - **60 questions per config**, at most one per chunk (the spec's minimum is 20). If any config has too few usable chunks, lower the count equally for all.
 - Pick source chunks at the **same relative document positions** in every config, so configs are tested on similar content.
 - Instructor returns question, answer and type (factual, conceptual, comparative). Code assigns the chunk ID, never the LLM.
