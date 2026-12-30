@@ -78,3 +78,23 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - Semantic chunking is not perfect. Averaged word vectors are a weak topic signal, so some chunks span two topics and some tables are split from their header row.
 - The beef stew recipe is printed several times, so a few chunks have identical text. Step 5 must not write questions from them.
 - Fixed a parsing defect found here: a sentence continuing on the next page with an opening bracket was split. pdfplumber's text went from 75,696 to 75,695 characters; fact scores did not change.
+
+**Follow-up: size, overlap or boundaries?** (`python -m scripts.chunk_size_check`)
+
+| Chunker | Size | Overlap | Chunks | Avg length | Facts whole |
+|---|---:|---:|---:|---:|---:|
+| fixed_size | 256 | 0 | 299 | 252 | 16/25 |
+| fixed_size | 256 | 50 | 368 | 252 | 18/25 |
+| fixed_size | 256 | 100 | 484 | 253 | 21/25 |
+| fixed_size | 512 | 0 | 149 | 507 | 21/25 |
+| fixed_size | 512 | 100 | 184 | 508 | 24/25 |
+| fixed_size | 668 | 0 | 114 | 663 | 24/25 |
+| sentence | 2 | 0 | 392 | 191 | 25/25 |
+| sentence | 3 | 0 | 262 | 287 | 25/25 |
+| sentence | 5 | 0 | 157 | 480 | 25/25 |
+| sentence | 5 | 1 | 196 | 487 | 25/25 |
+
+- For fixed-size chunks, both more overlap and larger chunks help. Clean boundaries help more: two-sentence chunks averaging 191 characters keep every fact whole, but fixed-size chunks averaging 663 characters still cut one.
+- All 7 facts that fixed_256 cuts are table rows.
+- This measure favors the sentence and semantic configs. The facts were chosen to sit inside a single sentence, bullet or table row, which those chunkers never cut below their size limit. It cannot show how they handle facts spread over several units.
+- "Whole" does not mean understandable: a table row separated from its header keeps its values but loses the column names.
