@@ -10,8 +10,6 @@ PROMPTS_DIR = ROOT / "prompts"
 OUTPUT_DIR = ROOT / "output"
 VISUALIZATIONS_DIR = ROOT / "visualizations"
 
-PDF_PATH = DATA_DIR / "Food-Safety-Sanitation-and-Personal-Hygiene.pdf"
-
 # Providers
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 QA_MODEL = "openai/gpt-oss-120b"

@@ -17,7 +17,7 @@ Targets for the best config: MRR ≥ 0.85, Recall@5 ≥ 0.90, MAP ≥ 0.80, NDCG
 `data/Food-Safety-Sanitation-and-Personal-Hygiene.pdf`: *Food Safety, Sanitation, and Personal Hygiene* by the BC Cook Articulation Committee (BCcampus), a 79-page textbook for restaurant workers. License: CC BY 4.0, so credit it in the README. [Download](https://openlibrary-repo.ecampusontario.ca/jspui/bitstream/123456789/434/1/Food-Safety-Sanitation-and-Personal-Hygiene-1446146470.pdf).
 
 - **Real prose, no OCR needed.** All pages have text, mostly single-column paragraphs and bullet lists.
-- **Index PDF pages 6-74 only** (~77,600 characters). The rest is cover, license, contents, activities, references and author notes.
+- **For this PDF, set the page range to 6-74** (~77,600 characters). The rest is cover, license, contents, activities, references and author notes.
 - **Enough chunks.** Estimates: ~376 for `fixed_256`, ~188 for `fixed_512`, ~198 for `sentence_5`; at least ~60 for `semantic_300`, to be measured in Step 3.
 - **pdfplumber's default spacing glues words together** ("extradangerous"). Set `x_tolerance_ratio=0.15`; pypdf and PyMuPDF do not have the problem.
 - **Tables read badly across cells** (e.g. pages 55 and 71), and pages 60 and 66 are nearly blank forms.
@@ -79,10 +79,12 @@ Each step starts only when requested and ends with a check that must pass before
 ### Step 2: PDF parsing
 - One `parse(path) -> ParsedDocument` interface over pdfplumber, pypdf and PyMuPDF. It holds the full text plus page offsets, so any character position maps to a page.
 - Light cleanup: hyphenated line breaks and repeated headers/footers. Keep paragraph and bullet boundaries.
-- Index PDF pages 6-74 only, and skip near-empty form pages. Extract tables row by row so each row keeps its own values.
+- Read the first PDF in `data/` alphabetically (`find_pdf`), whatever its name.
+- Index all pages by default. An optional `PAGE_RANGE` in `src/config.py` (default `None`, 1-based and inclusive) limits this; use `(6, 74)` for the textbook. A range outside the document gives a clear error.
+- Skip near-empty pages, such as blank forms. Extract tables row by row so each row keeps its own values.
 - `parse` prints a comparison: characters, empty pages, odd-character rate, time, and sample pages side by side.
 
-**Check:** you and I review the samples and choose the parser for the grid (default pdfplumber). On page 27 no words are glued together; on pages 55 and 71 each table row keeps its own values.
+**Check:** with no page range every page is read, and with `(6, 74)` only those pages are, keeping their original page numbers. You and I review the samples and choose the parser for the grid (default pdfplumber). In the textbook, on page 27 no words are glued together; on pages 55 and 71 each table row keeps its own values.
 
 ### Step 3: Chunking
 

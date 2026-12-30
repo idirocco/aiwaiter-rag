@@ -4,7 +4,7 @@ import importlib.util
 import os
 import sys
 
-from src.config import OUTPUT_DIR, PDF_PATH, ROOT
+from src.config import DATA_DIR, OUTPUT_DIR, ROOT
 
 REQUIRED_PACKAGES = (
     "pdfplumber", "pypdf", "pymupdf", "openai", "instructor", "httpx", "dotenv", "logfire",
@@ -41,9 +41,15 @@ def ensure_nltk_data():
         )
 
 
-def ensure_pdf(path=PDF_PATH):
-    if not path.is_file():
-        _fail(f"PDF not found: {path}", "Add it there, or change PDF_PATH in src/config.py.")
+def find_pdf(data_dir=DATA_DIR):
+    """Return the first PDF in data_dir, in alphabetical order (ignoring case)."""
+    pdfs = [
+        path for path in data_dir.glob("*")
+        if path.is_file() and path.suffix.lower() == ".pdf" and not path.name.startswith(".")
+    ]
+    if not pdfs:
+        _fail(f"No PDF found in {data_dir}", "Add a PDF file to that folder.")
+    return min(pdfs, key=lambda path: (path.name.lower(), path.name))
 
 
 def ensure_api_key(env_path=ROOT / ".env"):
@@ -60,7 +66,7 @@ def ensure_api_key(env_path=ROOT / ".env"):
 def run_startup_checks(needs_api_key):
     ensure_dependencies()
     ensure_nltk_data()
-    ensure_pdf()
+    find_pdf()
     if needs_api_key:
         ensure_api_key()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

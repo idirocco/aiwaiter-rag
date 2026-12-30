@@ -2,11 +2,12 @@
 
 import argparse
 
-from src.startup_checks import run_startup_checks
+from src.startup_checks import find_pdf, run_startup_checks
 
 
 def _check():
     print("Setup OK: packages, NLTK data, PDF and API key found. The key itself was not tested.")
+    print(f"PDF to process: {find_pdf().name}")
 
 
 # name: (help text, needs API key, function). Later steps are added here as they are built.

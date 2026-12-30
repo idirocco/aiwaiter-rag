@@ -76,13 +76,19 @@ def test_missing_key_explains_the_fix(monkeypatch, capsys, tmp_path, value):
     assert "cp .env.example .env" in capsys.readouterr().err
 
 
-def test_missing_package_and_pdf_are_named(capsys, tmp_path):
+def test_missing_package_and_data_folder_are_named(capsys, tmp_path):
     with pytest.raises(SystemExit):
         startup_checks.ensure_dependencies(["not_a_real_package"])
     with pytest.raises(SystemExit):
-        startup_checks.ensure_pdf(tmp_path / "missing.pdf")
+        startup_checks.find_pdf(tmp_path / "missing_data")
     err = capsys.readouterr().err
-    assert "not_a_real_package" in err and "missing.pdf" in err
+    assert "not_a_real_package" in err and "missing_data" in err
+
+
+def test_first_pdf_alphabetically_is_used(tmp_path):
+    for name in ("b.pdf", "A.PDF", "._a.pdf", "a.txt"):
+        (tmp_path / name).touch()
+    assert startup_checks.find_pdf(tmp_path).name == "A.PDF"
 
 
 def test_clients_build_without_network(monkeypatch):
