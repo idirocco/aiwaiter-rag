@@ -48,6 +48,7 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - **Next step**: Step 3, chunking. After Step 7, test pdfplumber against pypdf on retrieval, using the same questions matched by fact or page. Guess to test: pypdf loses more with sentence and semantic chunking than with fixed-size.
 
 **Limits of the fact check**
+- Claude wrote the facts from page images; a person has not checked them yet.
 - One book and 25 facts, chosen after tuning the parser on some of the same pages, so the scores are probably generous. Adding facts from other pages would be fairer.
 - pdfplumber and PyMuPDF share the same clean-up code, so matching results do not show the libraries are equal in general.
 - It measures text quality, not retrieval quality.

@@ -69,7 +69,7 @@ Check that the packages, NLTK data, PDF and API key are in place, and see which 
 python -m src.pipeline check
 ```
 
-Compare the three PDF parsers and save their text to `output/parsing/`. This needs no API key. For the textbook, it also scores each parser on 25 facts read from the PDF by eye (`data/parser_facts.json`):
+Compare the three PDF parsers and save their text to `output/parsing/`. This needs no API key. For the textbook, it also scores each parser on 25 facts (`data/parser_facts.json`), which Claude wrote from images of the PDF pages:
 
 ```bash
 python -m src.pipeline parse

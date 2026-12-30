@@ -83,7 +83,7 @@ Each step starts only when requested and ends with a check that must pass before
 - `PAGE_RANGE` in `src/config.py` (1-based and inclusive) limits the pages indexed. It is set to `(6, 74)` for the textbook; `None` means all pages. A range outside the document gives a clear error.
 - Skip near-empty pages, such as blank forms. Extract tables row by row so each row keeps its own values. A row that continues on the next page stays split.
 - `parse` prints a comparison: characters, empty pages, odd-character rate, time, and sample pages side by side.
-- `parse` also scores each parser on 25 facts read from the PDF by eye (`data/parser_facts.json`): readable, paired with the right value, and separate from other rows and sections.
+- `parse` also scores each parser on 25 facts Claude wrote from images of the PDF pages (`data/parser_facts.json`): readable, paired with the right value, and separate from other rows and sections.
 
 **Check:** with no page range every page is read, and with `(6, 74)` only those pages are, keeping their original page numbers. You and I review the samples and choose the parser for the grid (**chosen: pdfplumber**; PyMuPDF gives identical text). In the textbook, on page 27 no words are glued together; on pages 55 and 71 each table row keeps its own values.
 

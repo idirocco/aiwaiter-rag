@@ -32,7 +32,7 @@ def _save(document):
 
 
 def _print_fact_check(documents, facts, console):
-    table = Table(title=f"Fact check: {len(facts)} facts read from the PDF by eye")
+    table = Table(title=f"Fact check: {len(facts)} facts taken from images of the PDF pages")
     for name in ("Parser", *(check.capitalize() for check in CHECKS)):
         table.add_column(name)
     misses = []

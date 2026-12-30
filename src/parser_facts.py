@@ -1,4 +1,4 @@
-"""Score parsers on facts that a person read from the PDF pages, not from any parser's output."""
+"""Score parsers on facts that Claude read from images of the PDF pages, not from any parser's output."""
 
 import re
 from pathlib import Path
