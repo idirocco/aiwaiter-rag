@@ -1,0 +1,94 @@
+"""Pydantic models for every record the pipeline stores or evaluates."""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+ParserName = Literal["pdfplumber", "pypdf", "pymupdf"]
+ChunkerName = Literal["fixed_size", "sentence", "semantic"]
+QuestionType = Literal["factual", "conceptual", "comparative"]
+Score = Annotated[float, Field(ge=0, le=1)]
+NonBlank = Annotated[str, Field(pattern=r"\S")]
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ChunkingConfig(StrictModel):
+    """chunk_size and overlap are in characters (fixed_size), sentences or dish entries (sentence), or tokens (semantic)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    parser: ParserName
+    chunker: ChunkerName
+    chunk_size: int = Field(gt=0)
+    overlap: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def overlap_smaller_than_chunk(self):
+        if self.overlap >= self.chunk_size:
+            raise ValueError("overlap must be smaller than chunk_size")
+        return self
+
+    @property
+    def slug(self) -> str:
+        return f"{self.parser}_{self.chunker}_chunk_size{self.chunk_size}_overlap{self.overlap}"
+
+
+class ChunkMetadata(StrictModel):
+    chunk_size: int
+    overlap: int
+    parser: ParserName
+
+
+class Chunk(StrictModel):
+    id: NonBlank
+    text: NonBlank
+    page_number: int = Field(ge=1)
+    chunk_index: int = Field(ge=0)
+    start_char: int = Field(ge=0)
+    end_char: int
+    method: ChunkerName
+    metadata: ChunkMetadata
+
+    @model_validator(mode="after")
+    def offsets_match_text(self):
+        if self.end_char - self.start_char != len(self.text):
+            raise ValueError("end_char - start_char must equal the text length")
+        return self
+
+
+class QAMetadata(StrictModel):
+    source_page: int = Field(ge=1)
+    chunk_method: ChunkerName
+    question_type: QuestionType
+    synthetic: bool = True
+    generation_method: str
+
+
+class QAExample(StrictModel):
+    question: NonBlank
+    answer: NonBlank
+    # Strict 1:1 mapping: exactly one ground-truth chunk per question.
+    relevant_chunk_ids: list[NonBlank] = Field(min_length=1, max_length=1)
+    metadata: QAMetadata
+
+
+class Metrics(StrictModel):
+    recall_at_k: dict[int, Score]
+    precision_at_k: dict[int, Score]
+    mrr: Score
+    map_score: Score
+    ndcg_at_k: dict[int, Score]
+    total_queries: int = Field(gt=0)
+    avg_retrieval_time: float = Field(ge=0)
+
+
+class ExperimentResult(StrictModel):
+    experiment_id: NonBlank
+    embedding_model: str
+    chunking_method: str
+    retrieval_method: str
+    use_reranking: bool = False
+    metrics: Metrics

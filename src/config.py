@@ -1,0 +1,40 @@
+"""All tunables for the pipeline. Edit here rather than passing flags."""
+
+from pathlib import Path
+
+from src.schemas import ChunkingConfig
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+PROMPTS_DIR = ROOT / "prompts"
+OUTPUT_DIR = ROOT / "output"
+VISUALIZATIONS_DIR = ROOT / "visualizations"
+
+PDF_PATH = DATA_DIR / "Food-Safety-Sanitation-and-Personal-Hygiene.pdf"
+
+# Providers
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+QA_MODEL = "openai/gpt-oss-120b"
+# A different model family from QA_MODEL, so the judge does not grade its own output.
+JUDGE_MODEL = "anthropic/claude-haiku-5.5"
+RERANK_MODEL = "cohere/rerank-v3.5"
+
+# Grid: 4 chunking configs x 2 embedding models x 3 retrieval methods = 24 experiments
+PARSER = "pdfplumber"
+CHUNKING_CONFIGS = {
+    "fixed_256": ChunkingConfig(parser=PARSER, chunker="fixed_size", chunk_size=256, overlap=50),
+    "fixed_512": ChunkingConfig(parser=PARSER, chunker="fixed_size", chunk_size=512, overlap=100),
+    "sentence_5": ChunkingConfig(parser=PARSER, chunker="sentence", chunk_size=5, overlap=1),
+    "semantic_300": ChunkingConfig(parser=PARSER, chunker="semantic", chunk_size=300, overlap=0),
+}
+EMBEDDING_DIMENSIONS = {
+    "text-embedding-3-small": 1536,
+    "text-embedding-3-large": 3072,
+}
+RETRIEVAL_METHODS = ("bm25", "vector", "hybrid")
+HYBRID_ALPHA = 0.7  # weight of the vector score; BM25 gets the rest
+
+# Evaluation
+QA_PER_CONFIG = 60
+K_VALUES = (1, 3, 5, 10)
+TARGETS = {"mrr": 0.85, "recall@5": 0.90, "map": 0.80, "ndcg@5": 0.85}

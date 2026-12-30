@@ -1,0 +1,35 @@
+# Python 3.12. After installing, also run:
+#   python -m nltk.downloader -d .venv/nltk_data punkt_tab
+
+# PDF parsing
+pdfplumber==0.11.11
+pypdf==7.4.2
+PyMuPDF==1.28.2  # 2.x has no Intel Mac wheel
+
+# LLM, embeddings, validation, tracing
+openai==3.76.1
+instructor==1.18.0
+pydantic==2.14.4
+httpx==0.29.0
+python-dotenv==1.2.5
+logfire==6.3.0
+
+# Chunking
+nltk==3.10.4
+spacy==3.8.21
+tiktoken==0.14.0
+en_core_web_md @ https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl
+
+# Retrieval
+numpy==2.6.0
+faiss-cpu==1.16.1
+rank-bm25==0.2.2
+
+# Reporting
+rich==15.0.0
+pandas==3.1.2
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Tests
+pytest==9.2.0
