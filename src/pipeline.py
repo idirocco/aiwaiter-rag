@@ -10,9 +10,19 @@ def _check():
     print(f"PDF to process: {find_pdf().name}")
 
 
+def _parse():
+    from src.parser_comparison import compare_parsers
+
+    try:
+        compare_parsers(find_pdf())
+    except ValueError as error:
+        raise SystemExit(f"Could not parse the PDF: {error}")
+
+
 # name: (help text, needs API key, function). Later steps are added here as they are built.
 STEPS = {
     "check": ("verify packages, NLTK data, PDF and API key (makes no API calls)", True, _check),
+    "parse": ("compare the three PDF parsers and save their text", False, _parse),
 }
 
 

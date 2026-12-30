@@ -2,7 +2,7 @@
 
 A retrieval-augmented generation (RAG) pipeline for PDF documents that finds its best setup by measurement. It is designed to compare 24 combinations of chunking, embedding model and retrieval method on the PDF you give it. It is being developed with a restaurant food safety textbook.
 
-> **Status: early development.** Only the scaffold (step 1 of 9) is built: configuration, data schemas, API clients, startup checks and tests. Parsing, retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
+> **Status: early development.** The scaffold and PDF parsing (steps 1 and 2 of 9) are built. Chunking, retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
 
 ## How it will work
 
@@ -63,11 +63,19 @@ You need Python 3.12 and an [OpenRouter](https://openrouter.ai/) API key, which 
 
 ## Usage
 
-Check that the packages, NLTK data, PDF and API key are in place, and see which PDF will be used. This is the only command so far, and it makes no API calls:
+Check that the packages, NLTK data, PDF and API key are in place, and see which PDF will be used. This makes no API calls:
 
 ```bash
 python -m src.pipeline check
 ```
+
+Compare the three PDF parsers and save their text to `output/parsing/`. This needs no API key. For the textbook, it also scores each parser on 25 facts read from the PDF by eye (`data/parser_facts.json`):
+
+```bash
+python -m src.pipeline parse
+```
+
+`PAGE_RANGE` in `src/config.py` is set to `(6, 74)`, which leaves out the textbook's front and back matter. **If you use another PDF, change it**, or set it to `None` to index every page.
 
 Run the tests:
 
@@ -81,19 +89,25 @@ Models, chunk sizes, the hybrid weight and evaluation settings are all in [`src/
 
 ```
 src/
-  config.py          Pipeline settings
-  schemas.py         Pydantic models for chunks, questions and results
-  clients.py         OpenRouter clients and Logfire tracing
-  startup_checks.py  Setup checks that explain how to fix what is missing
-  pipeline.py        Command-line entry point
-tests/               Test suite
-PLAN.md              Implementation plan and technical decisions
+  config.py             Pipeline settings
+  schemas.py            Pydantic models for chunks, questions and results
+  clients.py            OpenRouter clients and Logfire tracing
+  parsers.py            PDF text extraction with three libraries
+  parser_facts.py       Fact check for the parsers
+  parser_comparison.py  Side-by-side parser report
+  startup_checks.py     Setup checks that explain how to fix what is missing
+  pipeline.py           Command-line entry point
+data/parser_facts.json  Facts used to score the parsers
+scripts/                One-off experiments
+tests/                  Test suite
+PLAN.md                 Implementation plan and technical decisions
+iteration_log.md        Measured results and decisions
 ```
 
 ## Roadmap
 
 - [x] 1. Scaffold
-- [ ] 2. PDF parsing with pdfplumber, pypdf and PyMuPDF
+- [x] 2. PDF parsing with pdfplumber, pypdf and PyMuPDF
 - [ ] 3. Chunking
 - [ ] 4. Embeddings and FAISS index
 - [ ] 5. Synthetic question generation, checked by an LLM judge

@@ -16,7 +16,7 @@ class StrictModel(BaseModel):
 
 
 class ChunkingConfig(StrictModel):
-    """chunk_size and overlap are in characters (fixed_size), sentences or dish entries (sentence), or tokens (semantic)."""
+    """chunk_size and overlap are in characters (fixed_size), sentences, bullets or table rows (sentence), or tokens (semantic)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -92,3 +92,16 @@ class ExperimentResult(StrictModel):
     retrieval_method: str
     use_reranking: bool = False
     metrics: Metrics
+
+
+class ParserFact(StrictModel):
+    """Text a parser must keep together: `parts` in order, without `rivals` from other rows or sections."""
+
+    page: int = Field(ge=1)
+    parts: list[NonBlank] = Field(min_length=1)
+    rivals: list[NonBlank]
+
+
+class ParserFacts(StrictModel):
+    pdf: NonBlank
+    facts: list[ParserFact]

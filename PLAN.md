@@ -80,11 +80,12 @@ Each step starts only when requested and ends with a check that must pass before
 - One `parse(path) -> ParsedDocument` interface over pdfplumber, pypdf and PyMuPDF. It holds the full text plus page offsets, so any character position maps to a page.
 - Light cleanup: hyphenated line breaks and repeated headers/footers. Keep paragraph and bullet boundaries.
 - Read the first PDF in `data/` alphabetically (`find_pdf`), whatever its name.
-- Index all pages by default. An optional `PAGE_RANGE` in `src/config.py` (default `None`, 1-based and inclusive) limits this; use `(6, 74)` for the textbook. A range outside the document gives a clear error.
-- Skip near-empty pages, such as blank forms. Extract tables row by row so each row keeps its own values.
+- `PAGE_RANGE` in `src/config.py` (1-based and inclusive) limits the pages indexed. It is set to `(6, 74)` for the textbook; `None` means all pages. A range outside the document gives a clear error.
+- Skip near-empty pages, such as blank forms. Extract tables row by row so each row keeps its own values. A row that continues on the next page stays split.
 - `parse` prints a comparison: characters, empty pages, odd-character rate, time, and sample pages side by side.
+- `parse` also scores each parser on 25 facts read from the PDF by eye (`data/parser_facts.json`): readable, paired with the right value, and separate from other rows and sections.
 
-**Check:** with no page range every page is read, and with `(6, 74)` only those pages are, keeping their original page numbers. You and I review the samples and choose the parser for the grid (default pdfplumber). In the textbook, on page 27 no words are glued together; on pages 55 and 71 each table row keeps its own values.
+**Check:** with no page range every page is read, and with `(6, 74)` only those pages are, keeping their original page numbers. You and I review the samples and choose the parser for the grid (**chosen: pdfplumber**; PyMuPDF gives identical text). In the textbook, on page 27 no words are glued together; on pages 55 and 71 each table row keeps its own values.
 
 ### Step 3: Chunking
 

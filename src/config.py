@@ -10,6 +10,12 @@ PROMPTS_DIR = ROOT / "prompts"
 OUTPUT_DIR = ROOT / "output"
 VISUALIZATIONS_DIR = ROOT / "visualizations"
 
+# Parsing
+# First and last PDF page to index, counted from 1 and inclusive, or None for all pages.
+# (6, 74) leaves out the food safety textbook's front and back matter. Change it if you switch PDFs.
+PAGE_RANGE = (6, 74)
+MIN_PAGE_CHARS = 50  # pages with fewer letters and digits, such as blank forms, are skipped
+
 # Providers
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 QA_MODEL = "openai/gpt-oss-120b"

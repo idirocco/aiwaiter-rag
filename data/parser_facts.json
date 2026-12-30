@@ -1,0 +1,30 @@
+{
+  "pdf": "Food-Safety-Sanitation-and-Personal-Hygiene.pdf",
+  "facts": [
+    {"page": 8, "parts": ["An Approach to Food Safety"], "rivals": ["does not happen by accident"]},
+    {"page": 8, "parts": ["HACCP was originally developed by NASA to make sure the food on their space flights was safe to eat."], "rivals": ["The HACCP approach"]},
+    {"page": 8, "parts": ["The HACCP approach"], "rivals": ["systematic and preventive"]},
+    {"page": 18, "parts": ["Cooked rice", "Uncooked rice"], "rivals": ["Fried onions", "Bread"]},
+    {"page": 18, "parts": ["Fresh garlic in oil", "Fresh garlic"], "rivals": ["Powdered eggs", "Cooking oil"]},
+    {"page": 19, "parts": ["60°", "140°", "Most pathogenic bacteria are destroyed. Keep hot foods above this temperature."], "rivals": ["Water boils", "within two hours"]},
+    {"page": 19, "parts": ["4°", "40°", "Food must be cooled from 20°C to 4°C (68°F to 40°F) within four hours or less"], "rivals": ["within two hours", "Water freezes"]},
+    {"page": 21, "parts": ["Parasite reduction in fish intended to be served raw, such as sushi and sashimi", "–20°C (–4°F) for 7 days or, –35°C (–31°F) in a blast freezer for 15 hours"], "rivals": ["or less", "Cooking"]},
+    {"page": 21, "parts": ["Food mixtures containing poultry, eggs, meat, fish, or other potentially hazardous foods", "Internal temperature of 74°C (165°F) for at least 15 seconds"], "rivals": ["Rare roast beef", "blast freezer"]},
+    {"page": 21, "parts": ["Medium roast beef", "Internal temperature of 60°C to 65°C (140°F to 150°F)"], "rivals": ["Rare roast beef", "Pork, lamb"]},
+    {"page": 21, "parts": ["Pork, lamb, veal, beef (medium-well)", "Internal temperature of 65°C to 69°C (150°F to 158°F)"], "rivals": ["Medium roast beef", "71°C"]},
+    {"page": 22, "parts": ["Stuffing in poultry", "74°C (165°F)"], "rivals": ["for 15 seconds", "Ground meat"]},
+    {"page": 22, "parts": ["Eggs", "63°C (145°F) for 15 seconds"], "rivals": ["Ground meat", "Fish"]},
+    {"page": 22, "parts": ["Cooling", "60°C to 20°C (140°F to 68°F) within 2 hours and 20°C to 4°C (68°F to 40°F) within 4 hours"], "rivals": ["Holding hot foods", "Reheating"]},
+    {"page": 27, "parts": ["Ready-to-eat food is extra dangerous."], "rivals": ["To prevent problems"]},
+    {"page": 27, "parts": ["Food handlers with infection symptoms must not handle utensils or food and should be sent home."], "rivals": ["When using gloves", "Where possible"]},
+    {"page": 41, "parts": ["Fresh poultry should be packed in ice and stored in the refrigerator."], "rivals": ["Individual meat cuts", "Fresh seafood"]},
+    {"page": 41, "parts": ["Frozen food must be kept at –18°C or lower to maintain its quality."], "rivals": ["Lowering the temperature", "Keep these factors"]},
+    {"page": 44, "parts": ["Vegetables (frozen)", "2 packages"], "rivals": ["1 can (each)", "Seasoning"]},
+    {"page": 54, "parts": ["Receiving raw meats and poultry", "Remained colder than 4°C (39°F) during transport.", "Delivered in secure packaging"], "rivals": ["Critical limits"]},
+    {"page": 55, "parts": ["Storing ingredients", "Raw meats and poultry are stored separately from each other and below ready-to-use or prepared foods"], "rivals": []},
+    {"page": 57, "parts": ["Hot holding", "Cover foods and hold hotter than 60°C (140°F)", "Check temperature of food every 2 hours"], "rivals": ["Visual observation"]},
+    {"page": 71, "parts": ["Wash", "Use a commercial detergent and 45°C (113°F) water."], "rivals": ["Hot rinse cycle", "glass washer"]},
+    {"page": 71, "parts": ["Sanitize", "Rinse cycle must reach at least 82°C (180°F) for at least 10 seconds."], "rivals": ["Hot rinse cycle", "Drain boards"]},
+    {"page": 71, "parts": ["Sanitize", "Final rinse must have concentration of 50 ppm chlorine or 12.5 ppm iodine."], "rivals": ["Hot rinse cycle", "Drain boards"]}
+  ]
+}
