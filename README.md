@@ -2,7 +2,7 @@
 
 A retrieval-augmented generation (RAG) pipeline for PDF documents that finds its best setup by measurement. It is designed to compare 24 combinations of chunking, embedding model and retrieval method on the PDF you give it. It is being developed with a restaurant food safety textbook.
 
-> **Status: early development.** The scaffold, PDF parsing and chunking (steps 1 to 3 of 9) are built. Embedding, retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
+> **Status: early development.** The scaffold, PDF parsing, chunking and embeddings (steps 1 to 4 of 9) are built. Question generation, retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
 
 ## How it will work
 
@@ -83,6 +83,12 @@ Split the text four ways, check the boundaries and save the chunks to `output/ch
 python -m src.pipeline chunk
 ```
 
+Embed the chunks with both models and build the FAISS indexes in `output/indexes/`. **This makes paid API calls**, about $0.01 for the textbook. It prints an estimate first and stops if that is above `MAX_EMBEDDING_COST`. Results are cached, so running it again is free:
+
+```bash
+python -m src.pipeline embed
+```
+
 Run the tests:
 
 ```bash
@@ -103,6 +109,9 @@ src/
   parser_comparison.py  Side-by-side parser report
   chunkers.py           Fixed-size, sentence and semantic chunking
   chunk_report.py       Chunk counts, boundary checks and samples
+  embeddings.py         Batched embeddings with a disk cache
+  vector_store.py       FAISS index with add, get, update, delete and search
+  embedding_report.py   Cost estimate and index building
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
@@ -118,7 +127,7 @@ iteration_log.md        Measured results and decisions
 - [x] 1. Scaffold
 - [x] 2. PDF parsing with pdfplumber, pypdf and PyMuPDF
 - [x] 3. Chunking
-- [ ] 4. Embeddings and FAISS index
+- [x] 4. Embeddings and FAISS index
 - [ ] 5. Synthetic question generation, checked by an LLM judge
 - [ ] 6. BM25, vector and hybrid retrieval
 - [ ] 7. Metrics and the 24-experiment grid search

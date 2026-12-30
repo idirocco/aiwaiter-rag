@@ -40,6 +40,14 @@ EMBEDDING_DIMENSIONS = {
     "text-embedding-3-small": 1536,
     "text-embedding-3-large": 3072,
 }
+# Dollars per million tokens on OpenRouter, checked 2026-12-30. Used only for the estimate.
+EMBEDDING_PRICES = {
+    "text-embedding-3-small": 0.02,
+    "text-embedding-3-large": 0.13,
+}
+MAX_EMBEDDING_COST = 0.10  # dollars; the embed step stops before any API call if the estimate is higher
+EMBEDDING_BATCH_SIZE = 100
+EMBEDDING_WORKERS = 4
 RETRIEVAL_METHODS = ("bm25", "vector", "hybrid")
 HYBRID_ALPHA = 0.7  # weight of the vector score; BM25 gets the rest
 

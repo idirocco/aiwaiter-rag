@@ -29,11 +29,18 @@ def _chunk():
     _run_on_pdf(report_chunks)
 
 
+def _embed():
+    from src.embedding_report import embed_chunks
+
+    _run_on_pdf(embed_chunks)
+
+
 # name: (help text, needs API key, function). Later steps are added here as they are built.
 STEPS = {
     "check": ("verify packages, NLTK data, PDF and API key (makes no API calls)", True, _check),
     "parse": ("compare the three PDF parsers and save their text", False, _parse),
     "chunk": ("split the text four ways and save the chunks", False, _chunk),
+    "embed": ("embed the chunks with both models and build the FAISS indexes (paid API calls)", True, _embed),
 }
 
 

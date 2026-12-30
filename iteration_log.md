@@ -8,6 +8,7 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 | 2 | Rebuild paragraphs and tables from word positions | 11/25 facts paired, 0/25 separate | 25/25 and 25/25 | Keep |
 | 3 | Compare the three parsers on the same facts | N/A | pdfplumber 25/25, PyMuPDF 25/25, pypdf 8/25 separate | Keep pdfplumber |
 | 4 | Chunk the text four ways | N/A | 368 / 184 / 196 / 113 chunks | Keep all four for the grid |
+| 5 | Embed the chunks and build the FAISS indexes | N/A | 8 indexes, about $0.011 | Keep |
 
 ### Iteration 1: Switch the main PDF
 - **Date**: 2026-12-30
@@ -98,3 +99,14 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - All 7 facts that fixed_256 cuts are table rows.
 - This measure favors the sentence and semantic configs. The facts were chosen to sit inside a single sentence, bullet or table row, which those chunkers never cut below their size limit. It cannot show how they handle facts spread over several units.
 - "Whole" does not mean understandable: a table row separated from its header keeps its values but loses the column names.
+
+### Iteration 5: Embed the chunks and build the indexes
+- **Date**: 2026-12-30
+- **Change**: Embedded all 861 chunks with both models through OpenRouter, and built one FAISS index for each config and model (`python -m src.pipeline embed`).
+- **Hypothesis**: None to test; this prepares retrieval.
+- **Result**:
+  - 851 distinct texts and 75,874 billed tokens per model, matching the estimate. Cost at list prices: $0.0015 for 3-small and $0.0099 for 3-large.
+  - Vector sizes are 1536 and 3072. In all 8 indexes, every chunk's own vector returns that chunk's text first.
+  - The first run made 20 API calls; a second run made none.
+- **Decision**: Keep.
+- **Next step**: Step 5, synthetic questions.
