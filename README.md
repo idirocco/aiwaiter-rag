@@ -108,6 +108,7 @@ src/
 data/parser_facts.json  Facts used to score the parsers
 scripts/                One-off experiments
 tests/                  Test suite
+Specs.md                Project requirements
 PLAN.md                 Implementation plan and technical decisions
 iteration_log.md        Measured results and decisions
 ```
@@ -124,7 +125,7 @@ iteration_log.md        Measured results and decisions
 - [ ] 8. Cohere reranking and hybrid weight comparison
 - [ ] 9. Charts and write-up
 
-[`PLAN.md`](PLAN.md) covers each step in detail, and the [project spec](RAG%20Pipeline%20for%20PDF%20Documents-%20Project%20spec.md) has the full requirements.
+[`PLAN.md`](PLAN.md) covers each step in detail, and the [project spec](Specs.md) has the full requirements.
 
 ## Credits
 
