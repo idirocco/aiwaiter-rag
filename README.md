@@ -2,7 +2,7 @@
 
 A retrieval-augmented generation (RAG) pipeline for PDF documents that finds its best setup by measurement. It is designed to compare 24 combinations of chunking, embedding model and retrieval method on the PDF you give it. It is being developed with a restaurant food safety textbook.
 
-> **Status: early development.** The scaffold, PDF parsing, chunking, embeddings, question generation and retrieval (steps 1 to 6 of 9) are built. The full evaluation is not implemented yet; early retrieval results are in the [iteration log](iteration_log.md). See the [roadmap](#roadmap).
+> **Status: early development.** The scaffold, PDF parsing, chunking, embeddings, question generation retrieval and the 24-combination grid search (steps 1 to 7 of 9) are built. Results so far are in the [iteration log](iteration_log.md). See the [roadmap](#roadmap).
 
 ## How it will work
 
@@ -101,6 +101,12 @@ Compare BM25, vector and hybrid search on those questions. Run `embed` and `qa` 
 python -m src.pipeline retrieve
 ```
 
+Run all 24 combinations, print them ranked by MRR, and save `output/results.json` and `output/best_config.json`. Run `embed` and `qa` first. **This makes 42 small paid API calls** the first time, well under $0.01, to measure how long embedding a question takes. Finished experiments are reused unless something that affects them changes:
+
+```bash
+python -m src.pipeline grid
+```
+
 Run the tests:
 
 ```bash
@@ -129,6 +135,8 @@ src/
   qa_generation.py      Question writing, code checks and judging
   qa_report.py          Question summary and samples
   retrieval_report.py   Comparison of the three search methods
+  metrics.py            Recall, Precision, MRR, MAP and NDCG
+  grid_search.py        All 24 experiments, ranking and best setup
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
@@ -148,7 +156,7 @@ iteration_log.md        Measured results and decisions
 - [x] 4. Embeddings and FAISS index
 - [x] 5. Synthetic question generation, checked by an LLM judge
 - [x] 6. BM25, vector and hybrid retrieval
-- [ ] 7. Metrics and the 24-experiment grid search
+- [x] 7. Metrics and the 24-experiment grid search
 - [ ] 7a. Second score that accepts every chunk with the right answer
 - [ ] 7b. Optional: a harder question set with several right chunks
 - [ ] 8. Cohere reranking and hybrid weight comparison

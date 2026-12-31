@@ -116,3 +116,9 @@ def test_embed_step_stops_before_paying_too_much(step, cache, monkeypatch):
     with pytest.raises(ValueError, match="MAX_EMBEDDING_COST"):
         embedding_report.embed_chunks("a.pdf", cache_path=cache)
     assert step.requests == []
+
+
+def test_timing_embeds_each_question_alone_after_a_warm_up(api):
+    seconds = embeddings.time_queries(["a", "b"], MODEL)
+    assert len(seconds) == 2 and min(seconds) >= 0
+    assert [texts for _, texts in api.requests] == [["a"], ["a"], ["b"]]

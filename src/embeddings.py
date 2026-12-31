@@ -6,6 +6,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 
@@ -102,3 +103,14 @@ def embed_texts(texts: list[str], model: str, cache_path: Path = CACHE_PATH) -> 
     if not keys:
         return np.empty((0, EMBEDDING_DIMENSIONS[model]), dtype=np.float32), usage
     return np.stack([vectors[key] for key in keys]), usage
+
+
+def time_queries(texts: list[str], model: str) -> list[float]:
+    """Embed each text in its own API call, bypassing the cache, and return the seconds each call took."""
+    _request(texts[:1], model)  # not counted: the first call also opens the connection
+    seconds = []
+    for text in texts:
+        start = perf_counter()
+        _request([text], model)
+        seconds.append(perf_counter() - start)
+    return seconds

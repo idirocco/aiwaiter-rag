@@ -1,4 +1,4 @@
-"""Draw the blog post charts into blog/images/. Run after `retrieve`: python -m scripts.blog_charts"""
+"""Draw the blog post charts into blog/images/. Run after `grid`: python -m scripts.blog_charts"""
 
 import json
 
@@ -10,10 +10,12 @@ from matplotlib.patches import PathPatch
 from matplotlib.path import Path
 
 from scripts.chunk_size_check import measure
-from src.config import OUTPUT_DIR, ROOT
+from src.config import CHUNKING_CONFIGS, EMBEDDING_DIMENSIONS, OUTPUT_DIR, RETRIEVAL_METHODS, ROOT
 from src.embeddings import embed_texts
+from src.grid_search import compare_to_best, experiment_id
 from src.retrieval_report import evaluate, load_questions, load_store
 from src.retrievers import BM25Retriever, HybridRetriever, VectorRetriever
+from src.schemas import ExperimentResult
 
 IMAGES = ROOT / "blog" / "images"
 BLUE, ORANGE, MUTED = "#257de0", "#f47230", "#c4c4c4"
@@ -133,7 +135,43 @@ def missed_chart(model="text-embedding-3-large"):
     )
 
 
+def grid_chart():
+    """Show the MRR and its 95% interval for the 20 different setups."""
+    chunking = {"fixed_256": "256 characters", "fixed_512": "512 characters", "sentence_5": "5 sentences", "semantic_300": "Semantic"}
+    searches = {"bm25": "keyword", "vector": "vector", "hybrid": "hybrid"}
+    done, labels = {}, {}
+    for model in EMBEDDING_DIMENSIONS:
+        for name in CHUNKING_CONFIGS:
+            for method in RETRIEVAL_METHODS:
+                if method == "bm25" and model != "text-embedding-3-large":
+                    continue  # the same result for both models
+                key = experiment_id(name, model, method)
+                saved = json.loads((OUTPUT_DIR / "experiments" / f"{key}.json").read_text(encoding="utf-8"))
+                done[key] = (name, ExperimentResult.model_validate(saved["result"]), saved["retrieved"], saved["chunks"])
+                labels[key] = f"{chunking[name]}, {searches[method]}" + ("" if method == "bm25" else f", {model.split('-')[-1]}")
+    done = dict(sorted(done.items(), key=lambda item: -item[1][1].metrics.mrr))
+    intervals = compare_to_best(done, load_questions())
+    figure, axes = _figure(
+        "One setup scores best, but nine could be the winner",
+        "MRR for 20 setups, with the range that chance could explain (95%)", 7.6, 0.33,
+    )
+    figure.subplots_adjust(top=0.84)
+    axes.set(xlim=(0.58, 1.0), ylim=(len(done) - 0.4, -0.6))
+    axes.yaxis.set_ticks(range(len(done)), [labels[key] for key in done], color=TEXT)
+    axes.xaxis.set_ticks([0.6, 0.7, 0.8, 0.9, 1.0])
+    axes.grid(axis="x", color=GRID, linewidth=0.8)
+    for tied, color, name in ((True, BLUE, "Best score, or could be tied with it"), (False, "#9a9a9a", "Behind the best score")):
+        rows = [(at, done[key][1].metrics.mrr, *intervals[key][:2]) for at, key in enumerate(done) if intervals[key][2] == tied]
+        at, scores, lows, highs = zip(*rows)
+        axes.hlines(at, lows, highs, color=color, linewidth=2, alpha=0.45, zorder=2)
+        axes.scatter(scores, at, s=70, color=color, edgecolor="white", linewidth=1.5, zorder=3, label=name)
+    figure.legend(loc="upper left", bbox_to_anchor=(0.015, 0.905), ncols=2, frameon=False, labelcolor=TEXT, fontsize=10, handletextpad=0.2)
+    axes.annotate(f"{next(iter(done.values()))[1].metrics.mrr:.3f}", (next(iter(done.values()))[1].metrics.mrr, 0), xytext=(0, 7), textcoords="offset points", ha="center", color=TEXT, fontsize=10, fontweight="bold")
+    _save(figure, "grid-search-results.png")
+
+
 if __name__ == "__main__":
     rejection_chart()
     chunk_size_chart()
     missed_chart()
+    grid_chart()

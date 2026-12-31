@@ -182,3 +182,55 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - Synthetic questions often reuse the book's words, which favors BM25.
 - The BM25 tokenizer is deliberately simple: no stemming and no stop word list. It was fixed before seeing any score.
 - Alpha 0.7 comes from the plan and was not tuned. Step 8 compares other values.
+
+### Iteration 8: Run the full grid search
+- **Date**: 2026-12-31
+- **Change**: Ran all 24 combinations of chunking, embedding and retrieval on the 220 questions with every metric (`python -m src.pipeline grid`).
+- **Hypothesis**: Hybrid takes the top places, following Iteration 7.
+- **Result**: Partly supported. 24 of 24 completed. Vector search on fixed_256 with 3-large has the highest MRR (0.924), but its lead over 9 other rows could be chance, and 6 of those rows are hybrid.
+
+  | Experiment | Recall@5 | Precision@5 | MRR | MAP | NDCG@5 | Time |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 3-large_fixed_256_vector | 0.964 | 0.193 | 0.924 | 0.924 | 0.932 | 585 ms |
+  | 3-large_fixed_256_hybrid | 0.964 | 0.193 | 0.912 | 0.912 | 0.924 | 586 ms |
+  | 3-large_sentence_5_hybrid | 1.000 | 0.200 | 0.901 | 0.901 | 0.926 | 586 ms |
+  | 3-small_fixed_256_vector | 0.964 | 0.193 | 0.891 | 0.891 | 0.910 | 722 ms |
+  | 3-small_sentence_5_hybrid | 1.000 | 0.200 | 0.886 | 0.886 | 0.915 | 722 ms |
+  | 3-small_fixed_256_hybrid | 0.964 | 0.193 | 0.881 | 0.881 | 0.900 | 723 ms |
+  | 3-small_fixed_512_hybrid | 0.982 | 0.196 | 0.879 | 0.879 | 0.905 | 722 ms |
+  | 3-large_fixed_512_hybrid | 0.982 | 0.196 | 0.858 | 0.858 | 0.888 | 586 ms |
+  | 3-small_fixed_512_bm25 | 0.927 | 0.185 | 0.856 | 0.856 | 0.870 | 1 ms |
+  | 3-large_fixed_512_bm25 | 0.927 | 0.185 | 0.856 | 0.856 | 0.870 | 1 ms |
+  | 3-large_semantic_300_hybrid | 0.945 | 0.189 | 0.839 | 0.839 | 0.861 | 585 ms |
+  | 3-large_sentence_5_vector | 0.909 | 0.182 | 0.820 | 0.820 | 0.836 | 585 ms |
+  | 3-small_sentence_5_vector | 0.927 | 0.185 | 0.812 | 0.812 | 0.837 | 722 ms |
+  | 3-small_semantic_300_hybrid | 0.945 | 0.189 | 0.800 | 0.800 | 0.835 | 722 ms |
+  | 3-small_semantic_300_bm25 | 0.909 | 0.182 | 0.792 | 0.792 | 0.822 | 1 ms |
+  | 3-large_semantic_300_bm25 | 0.909 | 0.182 | 0.792 | 0.792 | 0.822 | 1 ms |
+  | 3-small_fixed_256_bm25 | 0.855 | 0.171 | 0.786 | 0.786 | 0.796 | 1 ms |
+  | 3-large_fixed_256_bm25 | 0.855 | 0.171 | 0.786 | 0.786 | 0.796 | 1 ms |
+  | 3-small_fixed_512_vector | 0.909 | 0.182 | 0.782 | 0.782 | 0.808 | 722 ms |
+  | 3-large_fixed_512_vector | 0.945 | 0.189 | 0.751 | 0.751 | 0.796 | 585 ms |
+  | 3-large_sentence_5_bm25 | 0.891 | 0.178 | 0.745 | 0.745 | 0.775 | 1 ms |
+  | 3-small_sentence_5_bm25 | 0.891 | 0.178 | 0.745 | 0.745 | 0.775 | 1 ms |
+  | 3-small_semantic_300_vector | 0.855 | 0.171 | 0.721 | 0.721 | 0.749 | 722 ms |
+  | 3-large_semantic_300_vector | 0.836 | 0.167 | 0.704 | 0.704 | 0.728 | 585 ms |
+
+  Estimated cost: $0.00005 for 42 timing calls. A second run made no calls and gave an identical file.
+- **Decision**: Keep fixed_256 with 3-large and vector search as the best score, and treat it as tied with the setups listed in `output/best_config.json`.
+- **Next step**: Step 7a, a second score that accepts every right chunk.
+
+**What the grid shows**
+- Against the targets (MRR 0.85, Recall@5 0.90, MAP 0.80, NDCG@5 0.85), 10 rows meet all four. BM25 ignores embeddings, so its rows repeat: 24 rows are 20 different setups, and 9 different setups meet every target.
+- Hybrid is the most consistent. It has the best average MRR in three of the four chunking configs and is a close second in fixed_256.
+- sentence_5 with hybrid is the only setup that puts the right chunk in the top 5 for every question, with both models.
+- semantic_300 has the lowest best score, although it has the fewest chunks (113) and so the easiest search.
+- Almost all the response time is the call that embeds the question: 0.58 s on average for 3-large and 0.72 s for 3-small, over 20 calls each. The 3-small average includes one 2.4 s call; the medians are 0.57 s and 0.62 s. Searching takes about 1 ms. These times depend on the network and provider.
+
+**Limits**
+- 55 questions per config cannot separate the top setups. One question moves Recall@5 by 1.8 points.
+- Picking the best of 24 on the same questions makes the winner's score slightly optimistic.
+- In a one-off check, resampling the questions 10,000 times put the best setup first 52% of the time among the 20 different setups.
+- The score measures finding the chunk, not the quality of its text. fixed_256 scores highest here but cuts 7 of the 25 facts (Iteration 4), and a fact cut in half probably rarely becomes a question (not measured).
+- Each config has its own questions, so comparisons between configs are approximate. The ties are estimated by resampling places in the book, which all configs share.
+- MAP equals MRR, and Precision@5 cannot pass 0.200, because each question has one right chunk.
