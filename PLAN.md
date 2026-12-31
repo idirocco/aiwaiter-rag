@@ -6,7 +6,7 @@ The project starts from the spec and a restaurant food safety textbook in `data/
 
 Targets for the best config: MRR ≥ 0.85, Recall@5 ≥ 0.90, MAP ≥ 0.80, NDCG@5 ≥ 0.85.
 
-**Your choices:** a longer prose document as the main PDF, with the Cheesecake Factory menu as a second test (compared below); strict 1:1 question-to-chunk mapping; extras are Cohere reranking, LLM-as-judge and Logfire. Out of scope: Turbopuffer, knowledge graph, Braintrust, SentenceTransformers.
+**Your choices:** a longer prose document as the main PDF, with the Cheesecake Factory menu as a second test (compared below); strict 1:1 question-to-chunk mapping for the main grid, with an optional hard set (Step 7b); extras are Cohere reranking, LLM-as-judge and Logfire. Out of scope: Turbopuffer, knowledge graph, Braintrust, SentenceTransformers.
 
 **Needed from you**
 - `OPENROUTER_API_KEY` in `.env`. This one key covers LLM, embeddings and reranking.
@@ -110,12 +110,13 @@ Each step starts only when requested and ends with a check that must pass before
 ### Step 5: Synthetic QA
 - Never write questions from chunks whose text, or key facts, repeat elsewhere: the beef stew recipe is printed several times, so the right chunk would be ambiguous.
 - Never write questions whose answer lies entirely in text shared with a neighboring chunk (the overlap), since both chunks would be right but only one would count.
-- **60 questions per config**, at most one per chunk (the spec's minimum is 20). If any config has too few usable chunks, lower the count equally for all.
+- **60 questions per config**, at most one per chunk (the spec's minimum is 20). If a config cannot fill a position, drop that position from all of them. **Result: 55 per config.**
 - Pick source chunks at the **same relative document positions** in every config, so configs are tested on similar content.
 - Instructor returns question, answer and type (factual, conceptual, comparative). Code assigns the chunk ID, never the LLM.
 - Questions must name the specific food, step or hazard, since temperatures and the beef stew recipe recur across chunks.
 - Reject questions that copy long phrases from the chunk or refer to "the text above".
 - The judge checks that each question is answerable, unambiguous and natural. Replace a rejected question up to 2 times, then use a neighboring chunk. Log and skip invalid records.
+- The judge also sees each chunk's neighbors and its closest chunks by meaning and by words, and flags any that answer the question too.
 - All filtering finishes **before** retrieval runs, so results cannot influence the dataset.
 
 **Check:** the spec's Step 2 table prints; 100% valid chunk IDs; ≥ 20 pairs per config; you spot-check 5 per config.
@@ -134,6 +135,16 @@ Each step starts only when requested and ends with a check that must pass before
 - Write `output/results.json` and `output/best_config.json`; print the Rich table. Rank by MRR, with bootstrap 95% intervals and any near-ties listed.
 
 **Check:** 24 of 24 complete, all reported against targets.
+
+### Step 7b (optional): Hard set
+A separate test of about 30 harder questions. It does not replace the 1:1 set or choose the winner of the main grid.
+- Three kinds, about 10 each: questions with **several right chunks**, questions that **need two or three chunks**, and questions **worded like real staff** ("chicken's been out for 3 hours, can I still serve it?").
+- Write the questions once from the document, not from one config's chunks, and store the answer as evidence quotes. For each config, code marks every chunk that contains the evidence as right, so all configs answer the same questions.
+- Allow several `relevant_chunk_ids` for this set only. MAP and Recall then measure something different from MRR. For questions that need several chunks, also report how often all the evidence is in the top 5.
+- Finish and review the set before running any search on it.
+- Run the top 3 setups from Step 7, plus the best BM25 setup as a baseline.
+
+**Check:** every evidence quote is found in at least one chunk of every config tested, or the question is dropped from all; you review all 30 questions; results are reported beside the main grid, never mixed with it.
 
 ### Step 8: Reranking and alpha
 - Rerank the best config's top 20, keep 10, and report the change in MRR, Recall@K, MAP, latency and cost.

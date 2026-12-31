@@ -53,5 +53,16 @@ HYBRID_ALPHA = 0.7  # weight of the vector score; BM25 gets the rest
 
 # Evaluation
 QA_PER_CONFIG = 60
+QA_ATTEMPTS = 3  # first try plus two replacements, before moving to another chunk
+QA_CHUNKS_PER_SLOT = 3
+QA_WORKERS = 20
+# Repeated in this order over the slots, so every config is asked for the same mix.
+QA_TYPE_CYCLE = ("factual", "conceptual", "factual", "comparative", "factual", "conceptual")
+QA_EFFORT = "medium"  # reasoning effort
+JUDGE_EFFORT = "medium"
+LLM_MAX_TOKENS = 4000
+# Dollars per million input and output tokens on OpenRouter, checked 2026-12-31.
+LLM_PRICES = {QA_MODEL: (0.09, 0.36), JUDGE_MODEL: (0.10, 0.50)}
+MAX_QA_COST = 1.00  # dollars per run; no new call starts once this is spent
 K_VALUES = (1, 3, 5, 10)
 TARGETS = {"mrr": 0.85, "recall@5": 0.90, "map": 0.80, "ndcg@5": 0.85}

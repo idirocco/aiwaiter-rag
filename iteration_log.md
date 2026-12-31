@@ -9,6 +9,7 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 | 3 | Compare the three parsers on the same facts | N/A | pdfplumber 25/25, PyMuPDF 25/25, pypdf 8/25 separate | Keep pdfplumber |
 | 4 | Chunk the text four ways | N/A | 368 / 184 / 196 / 113 chunks | Keep all four for the grid |
 | 5 | Embed the chunks and build the FAISS indexes | N/A | 8 indexes, about $0.011 | Keep |
+| 6 | Write and check synthetic questions | N/A | 55 questions per config, about $0.30 | Keep |
 
 ### Iteration 1: Switch the main PDF
 - **Date**: 2026-12-30
@@ -110,3 +111,30 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
   - The first run made 20 API calls; a second run made none.
 - **Decision**: Keep.
 - **Next step**: Step 5, synthetic questions.
+
+### Iteration 6: Write and check synthetic questions
+- **Date**: 2026-12-31
+- **Change**: Generated questions separately for each config (`python -m src.pipeline qa`). `gpt-oss-120b` writes; code checks and Claude Haiku 5.5 filter.
+- **Hypothesis**: None to test; this prepares the evaluation.
+- **Result**: 220 questions, 55 per config, all with valid chunk IDs. 60 positions were tried; 5 were dropped because at least one config could not fill them.
+
+  | Config | Questions | Factual | Conceptual | Comparative | Drafts rejected |
+  |---|---:|---:|---:|---:|---:|
+  | fixed_256 | 55 | 44 | 7 | 4 | 86 |
+  | fixed_512 | 55 | 43 | 8 | 4 | 109 |
+  | sentence_5 | 55 | 42 | 9 | 4 | 169 |
+  | semantic_300 | 55 | 45 | 6 | 4 | 69 |
+
+  Cost: $0.243 for the first full run and $0.053 for the second, plus small trials. A rerun from the cache made no API calls and gave identical files.
+- **Decision**: Keep. All filtering was finished before any retrieval was built.
+- **Next step**: Step 6, retrieval.
+
+**What the checks caught**
+- A schema bug: text fields used the regex pattern `\S`, which the provider applied to the whole reply, so every answer was one character long. A small trial found it before the full run. Blank text is now checked in code.
+- Claude read all 212 questions from the first run. Several pointed at their source ("mentioned", "listed") or had messy answers, so the code checks were tightened and those positions regenerated.
+- sentence_5 had the most rejections, mostly because the evidence also appeared in another chunk: with 1 of 5 units shared on each side, much of its text is in two chunks.
+
+**Limits**
+- The mix is mostly factual. About a third of the positions asked for conceptual questions and a sixth for comparative ones, but the writer often fell back to factual.
+- Removing questions with two right answers is fair, but it also removes some of the hardest cases, so scores may be a little optimistic.
+- Some weak questions remain, such as "What key factor should be closely monitored when handling food?". A person has not reviewed the set yet.

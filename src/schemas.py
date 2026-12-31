@@ -2,13 +2,23 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 ParserName = Literal["pdfplumber", "pypdf", "pymupdf"]
 ChunkerName = Literal["fixed_size", "sentence", "semantic"]
 QuestionType = Literal["factual", "conceptual", "comparative"]
 Score = Annotated[float, Field(ge=0, le=1)]
-NonBlank = Annotated[str, Field(pattern=r"\S")]
+
+
+def _not_blank(text):
+    if not text.strip():
+        raise ValueError("must not be blank")
+    return text
+
+
+# Checked in code, not with a regex pattern: providers apply a schema's pattern to the whole reply,
+# so "\\S" made the model answer with a single character.
+NonBlank = Annotated[str, AfterValidator(_not_blank)]
 
 
 class StrictModel(BaseModel):
@@ -65,6 +75,26 @@ class QAMetadata(StrictModel):
     question_type: QuestionType
     synthetic: bool = True
     generation_method: str
+    evidence: str = ""  # exact words from the chunk that prove the answer
+    slot: int | None = None  # position in the document, comparable between configs
+
+
+class QADraft(StrictModel):
+    """What the question writer returns. The chunk ID is added by code, never by the model."""
+
+    question: NonBlank
+    answer: NonBlank
+    evidence: NonBlank
+    question_type: QuestionType
+
+
+class QAVerdict(StrictModel):
+    reason: str  # first, so the judge explains itself before it decides
+    answerable: bool
+    answer_correct: bool
+    specific: bool
+    natural: bool
+    other_passages: list[int]
 
 
 class QAExample(StrictModel):

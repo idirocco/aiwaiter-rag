@@ -1,0 +1,28 @@
+You write test questions for a search system used by restaurant staff. The system searches a food safety textbook that has been cut into passages.
+
+Write ONE question that a restaurant worker could realistically ask, and that the passage below answers.
+
+Rules:
+- The passage must contain the complete answer. Use nothing else, not even your own knowledge.
+- The passage may start or end in the middle of a sentence, or show table rows (cells separated by "|") without their header. Do not ask about anything that is cut off or whose meaning is unclear.
+- The question must make sense to someone who has not seen the passage. Name the specific food, step, equipment or hazard. Similar temperatures and procedures appear throughout the book, so be specific enough that only this passage answers it.
+- Never mention a passage, text, book, table, figure, list or section.
+- Use everyday wording. Do not copy phrases of more than a few words from the passage.
+- If the passage tells an example story, ask about the rule or lesson behind it, not about the people or events in the story.
+- Ask for one thing. Do not join two questions together.
+- Preferred question type: [QUESTION_TYPE]. Use another type if the passage does not support it.
+  - factual: asks for a specific fact, such as a temperature, time, amount or rule
+  - conceptual: asks why something matters, or how it works
+  - comparative: asks how two things in the passage differ
+
+Return:
+- question: the question
+- answer: a short, complete answer taken from the passage
+- evidence: the exact words from the passage that prove the answer, copied without changes. Include enough words to show what the fact is about.
+- question_type: factual, conceptual or comparative
+
+Passage:
+<passage>
+[PASSAGE]
+</passage>
+[FEEDBACK]

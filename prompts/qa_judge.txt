@@ -1,0 +1,20 @@
+You check test questions for a search system used by restaurant staff. Each question was written from one source passage of a food safety textbook. In the test, only the source passage counts as the right search result, so a question is unfair if another passage answers it too.
+
+Judge the question below strictly but fairly.
+
+- reason: first, in one or two short sentences, check the answer against the source passage and then against each other passage. The values below must agree with it.
+- answerable: true if the source passage contains everything needed to answer the question.
+- answer_correct: true if the proposed answer is correct and complete according to the source passage.
+- specific: true if the question makes sense on its own, without seeing any passage, and has one clear answer.
+- natural: true if a restaurant worker could plausibly ask it in these words. Short or slightly informal wording is fine.
+- other_passages: the numbers of the other passages that, on their own, also give a complete and correct answer. Leave out passages that are only on the same topic or give part of the answer. Use an empty list if there are none.
+
+Question: [QUESTION]
+Proposed answer: [ANSWER]
+
+<source_passage>
+[PASSAGE]
+</source_passage>
+
+Other passages:
+[OTHERS]

@@ -2,7 +2,7 @@
 
 A retrieval-augmented generation (RAG) pipeline for PDF documents that finds its best setup by measurement. It is designed to compare 24 combinations of chunking, embedding model and retrieval method on the PDF you give it. It is being developed with a restaurant food safety textbook.
 
-> **Status: early development.** The scaffold, PDF parsing, chunking and embeddings (steps 1 to 4 of 9) are built. Question generation, retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
+> **Status: early development.** The scaffold, PDF parsing, chunking, embeddings and question generation (steps 1 to 5 of 9) are built. Retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
 
 ## How it will work
 
@@ -89,6 +89,12 @@ Embed the chunks with both models and build the FAISS indexes in `output/indexes
 python -m src.pipeline embed
 ```
 
+Write the test questions with one model and check them with another, saving them to `output/qa/`. Run `embed` first. **This makes paid API calls**, about $0.30 for the textbook, and no new call starts once a run has spent `MAX_QA_COST`. Replies are cached, so an interrupted or repeated run does not pay twice:
+
+```bash
+python -m src.pipeline qa
+```
+
 Run the tests:
 
 ```bash
@@ -112,9 +118,13 @@ src/
   embeddings.py         Batched embeddings with a disk cache
   vector_store.py       FAISS index with add, get, update, delete and search
   embedding_report.py   Cost estimate and index building
+  llm.py                Structured LLM calls with a cache and spending limit
+  qa_generation.py      Question writing, code checks and judging
+  qa_report.py          Question summary and samples
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
+prompts/                Prompts for the question writer and judge
 scripts/                One-off experiments
 tests/                  Test suite
 Specs.md                Project requirements
@@ -128,9 +138,10 @@ iteration_log.md        Measured results and decisions
 - [x] 2. PDF parsing with pdfplumber, pypdf and PyMuPDF
 - [x] 3. Chunking
 - [x] 4. Embeddings and FAISS index
-- [ ] 5. Synthetic question generation, checked by an LLM judge
+- [x] 5. Synthetic question generation, checked by an LLM judge
 - [ ] 6. BM25, vector and hybrid retrieval
 - [ ] 7. Metrics and the 24-experiment grid search
+- [ ] 7b. Optional: a harder question set with several right chunks
 - [ ] 8. Cohere reranking and hybrid weight comparison
 - [ ] 9. Charts and write-up
 
