@@ -1,6 +1,7 @@
-"""Draw the blog post charts into blog/images/. Run after `pool`: python -m scripts.blog_charts"""
+"""Draw the blog post charts into blog/images/. Run after `pool` and `hard-search`: python -m scripts.blog_charts"""
 
 import json
+from statistics import mean
 
 import matplotlib
 
@@ -10,12 +11,17 @@ from matplotlib.patches import PathPatch
 from matplotlib.path import Path
 
 from scripts.chunk_size_check import measure
+from src.chunkers import chunk_document
 from src.config import CHUNKING_CONFIGS, EMBEDDING_DIMENSIONS, OUTPUT_DIR, RETRIEVAL_METHODS, ROOT
 from src.embeddings import embed_texts
 from src.grid_search import compare_to_best, experiment_id
+from src.hard_questions import Places, count_tokens
+from src.hard_search import load_hard_questions, score
+from src.parsers import parse
 from src.retrieval_report import evaluate, load_questions, load_store
 from src.retrievers import BM25Retriever, HybridRetriever, VectorRetriever
 from src.schemas import ExperimentResult
+from src.startup_checks import find_pdf
 
 IMAGES = ROOT / "blog" / "images"
 BLUE, ORANGE, MUTED = "#257de0", "#f47230", "#c4c4c4"
@@ -198,9 +204,42 @@ def pooled_chart(count=7):
     _save(figure, "every-right-chunk.png")
 
 
+def text_amount_chart(model="text-embedding-3-large", most=15):
+    """Compare two setups by the amount of text they return, not by the number of results."""
+    questions = {question.id: question for question in load_hard_questions()}
+    results = json.loads((OUTPUT_DIR / "hard" / "results.json").read_text(encoding="utf-8"))
+    document = parse(find_pdf())
+    figure, axes = _figure(
+        "With the same amount of text, the lead disappears",
+        f"Hard questions fully answered, out of {len(questions)}, as each setup returns more chunks", 4.8, 0.09,
+    )
+    figure.subplots_adjust(top=0.76, bottom=0.14)
+    setups = (("sentence_5", "hybrid", ORANGE, "5 sentences, hybrid"), ("fixed_256", "vector", BLUE, "256 characters, vector"))
+    for name, method, color, label in setups:
+        chunks = chunk_document(document, CHUNKING_CONFIGS[name])
+        size = {chunk.id: count_tokens(chunk.text) for chunk in chunks}
+        places = Places(document.text, {name: chunks})
+        rows = [(row["retrieved"], places.right_chunks(questions[row["id"]].facts)[name]) for row in results[experiment_id(name, model, method)]]
+        tokens = [mean(sum(size[chunk] for chunk in ranked[:k]) for ranked, _ in rows) for k in range(1, most + 1)]
+        answered = [sum(score(ranked, right, k)["answered"] for ranked, right in rows) for k in range(1, most + 1)]
+        axes.plot(tokens, answered, color=color, linewidth=2, marker="o", markersize=5, markeredgecolor="white", markeredgewidth=0.8, label=label, zorder=3)
+        for k in (5, 10) if name == "fixed_256" else (5,):
+            axes.scatter(tokens[k - 1], answered[k - 1], s=110, color=color, edgecolor="white", linewidth=1.5, zorder=4)
+            below = name == "sentence_5"
+            axes.annotate(
+                f"Top {k}: {answered[k - 1]:.0f}", (tokens[k - 1], answered[k - 1]), xytext=(4, -20) if below else (-4, 12),
+                textcoords="offset points", ha="left" if below else "right", color=TEXT, fontsize=10, fontweight="bold")
+    axes.set(xlim=(0, 1000), ylim=(0, 50))
+    axes.set_xlabel("Average text returned per question (tokens)", color=SECONDARY)
+    axes.grid(axis="y", color=GRID, linewidth=0.8)
+    figure.legend(loc="upper left", bbox_to_anchor=(0.015, 0.86), ncols=2, frameon=False, labelcolor=TEXT, fontsize=10)
+    _save(figure, "same-amount-of-text.png")
+
+
 if __name__ == "__main__":
     rejection_chart()
     chunk_size_chart()
     missed_chart()
     grid_chart()
     pooled_chart()
+    text_amount_chart()
