@@ -21,6 +21,8 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 QA_MODEL = "openai/gpt-oss-120b"
 # A different model family from QA_MODEL, so the judge does not grade its own output.
 JUDGE_MODEL = "anthropic/claude-haiku-5.5"
+# The hard set needs a stronger writer. Not a Claude model either, for the same reason.
+HARD_WRITER_MODEL = "openai/gpt-6.2-sol"
 RERANK_MODEL = "cohere/rerank-v3.5"
 
 # Grid: 4 chunking configs x 2 embedding models x 3 retrieval methods = 24 experiments
@@ -62,8 +64,13 @@ QA_EFFORT = "medium"  # reasoning effort
 JUDGE_EFFORT = "medium"
 LLM_MAX_TOKENS = 4000
 # Dollars per million input and output tokens on OpenRouter, checked 2026-12-31.
-LLM_PRICES = {QA_MODEL: (0.09, 0.36), JUDGE_MODEL: (0.10, 0.50)}
+LLM_PRICES = {QA_MODEL: (0.09, 0.36), JUDGE_MODEL: (0.10, 0.50), HARD_WRITER_MODEL: (2.00, 10.00)}
 MAX_QA_COST = 1.00  # dollars per run; no new call starts once this is spent
+HARD_PER_KIND = 20
+HARD_BATCH_SIZE = 13  # questions written in one call, so the book is not paid for once per question
+HARD_ROUNDS = 3  # tries to fill each kind
+HARD_MAX_TOKENS = 8000  # OpenRouter reserves credit for a full-length reply before each call
+MAX_HARD_COST = 1.25  # dollars per run
 POOL_BATCH_SIZE = 5  # chunks the judge reads at once when looking for every right answer
 MAX_POOL_COST = 1.00  # dollars per run
 QUERY_TIMING_SAMPLES = 20  # questions embedded one at a time, uncached, to measure real response time

@@ -1,0 +1,44 @@
+{
+  "reviewed": "2026-12-31",
+  "rejected": [
+    {
+      "question": "What Fahrenheit temperature should hot foods be held at to destroy most harmful bacteria?",
+      "reason": "Awkward wording, and most quotes are about holding temperature, not destroying bacteria."
+    },
+    {
+      "question": "When reheating beef stew to meet the critical limit, how long must the internal temperature be maintained at or above the target?",
+      "reason": "One quote is too general and would mark unrelated chunks as right."
+    },
+    {
+      "question": "How many kilograms of pre‑cooked stewing beef are called for in the beef stew recipe?",
+      "reason": "Recipe trivia."
+    },
+    {
+      "question": "How can staff avoid contaminating salad greens at the sink and again when plating them?",
+      "reason": "Two questions joined together."
+    },
+    {
+      "question": "Once a microwaved entrée reaches 74°C, when can it go into the warmer, and how often should staff check its temperature there?",
+      "reason": "Two questions joined together."
+    },
+    {
+      "question": "For a nursing-home oyster dish, who can verify an unfamiliar supplier’s approval, and can the oysters be served raw?",
+      "reason": "Two questions joined together, in an unlikely story."
+    },
+    {
+      "question": "What packaging defect should staff look for when vacuum-packed steaks arrive, and where should accepted steaks go relative to cooked food in the cooler?",
+      "reason": "Two questions joined together."
+    },
+    {
+      "question": "can i warm up cold gravy in the steam table",
+      "reason": "Same fact as another question, and one quote is unrelated."
+    }
+  ],
+  "removed_facts": [
+    {
+      "question": "just took cash at the till do i need to wash up before making a sandwich",
+      "quote": "You must always wash your hands after:",
+      "reason": "Not needed for the answer."
+    }
+  ]
+}

@@ -113,6 +113,18 @@ Find every chunk that answers each question, not only the one it was written fro
 python -m src.pipeline pool
 ```
 
+Write a harder question set from the whole document: answers stated in several places, answers that need several chunks, and questions worded the way staff talk. Run `qa` first. A stronger model writes them, code and a judge check them, and `output/hard/review.md` lists them for you to review. Rejections by hand go in `data/hard_review.json`. **This makes paid API calls**, about $1 for the textbook, and no new call starts once a run has spent `MAX_HARD_COST`:
+
+```bash
+python -m src.pipeline hard
+```
+
+After reviewing them, run the best setups of the grid on those questions (paid, well under $0.01):
+
+```bash
+python -m src.pipeline hard-search
+```
+
 Run the tests:
 
 ```bash
@@ -144,9 +156,12 @@ src/
   metrics.py            Recall, Precision, MRR, MAP and NDCG
   grid_search.py        All 24 experiments, ranking and best setup
   pooled_judging.py     Second score that accepts every right chunk
+  hard_questions.py     Writes and checks the harder question set
+  hard_search.py        Runs the best setups on the harder questions
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
+data/hard_review.json   Hard questions rejected by hand
 prompts/                Prompts for the question writer and the judges
 scripts/                One-off experiments
 tests/                  Test suite
@@ -165,7 +180,7 @@ iteration_log.md        Measured results and decisions
 - [x] 6. BM25, vector and hybrid retrieval
 - [x] 7. Metrics and the 24-experiment grid search
 - [x] 7a. Second score that accepts every chunk with the right answer
-- [ ] 7b. Optional: a harder question set with several right chunks
+- [x] 7b. A harder question set: several right chunks, several chunks needed, and staff wording
 - [ ] 8. Cohere reranking and hybrid weight comparison
 - [ ] 9. Charts and write-up
 

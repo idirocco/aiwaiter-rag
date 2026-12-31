@@ -109,6 +109,51 @@ class PoolVerdicts(StrictModel):
     verdicts: list[PassageVerdict]
 
 
+class DraftFact(StrictModel):
+    fact: NonBlank
+    quote: NonBlank
+
+
+class HardDraft(StrictModel):
+    question: NonBlank
+    answer: NonBlank
+    facts: list[DraftFact] = Field(min_length=1)
+
+
+class HardDrafts(StrictModel):
+    questions: list[HardDraft]
+
+
+class FactPlaces(StrictModel):
+    fact: int
+    quotes: list[str]
+
+
+class HardVerdict(StrictModel):
+    reason: str  # first, so the judge explains itself before it decides
+    natural: bool
+    fits_kind: bool
+    specific: bool
+    answer_correct: bool
+    needs_every_fact: bool
+    places: list[FactPlaces]
+
+
+class HardFact(StrictModel):
+    fact: NonBlank
+    quotes: list[NonBlank] = Field(min_length=1)  # any one of them states the fact
+
+
+class HardQuestion(StrictModel):
+    """A question of the hard set. A search answers it when it finds every fact."""
+
+    id: NonBlank
+    kind: Literal["repeated", "several_chunks", "staff_wording"]
+    question: NonBlank
+    answer: NonBlank
+    facts: list[HardFact] = Field(min_length=1)
+
+
 class QAExample(StrictModel):
     question: NonBlank
     answer: NonBlank

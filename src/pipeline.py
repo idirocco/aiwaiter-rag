@@ -68,6 +68,18 @@ def _pool():
         raise SystemExit(f"Pooled judging problem: {error}")
 
 
+def _hard():
+    from src.hard_questions import write_hard_set
+
+    _run_on_pdf(write_hard_set)
+
+
+def _hard_search():
+    from src.hard_search import search_hard_set
+
+    _run_on_pdf(search_hard_set)
+
+
 # name: (help text, needs API key, function). Later steps are added here as they are built.
 STEPS = {
     "check": ("verify packages, NLTK data, PDF and API key (makes no API calls)", True, _check),
@@ -78,6 +90,8 @@ STEPS = {
     "retrieve": ("compare BM25, vector and hybrid search on the questions (paid API calls)", True, _retrieve),
     "grid": ("run all 24 combinations and save the best one (paid API calls)", True, _grid),
     "pool": ("find every chunk that answers each question and score again (paid API calls)", True, _pool),
+    "hard": ("write and check a harder question set from the whole document (paid API calls)", True, _hard),
+    "hard-search": ("run the best setups on the harder questions (paid API calls)", True, _hard_search),
 }
 
 

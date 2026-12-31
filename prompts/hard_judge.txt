@@ -1,0 +1,24 @@
+Here is a food safety textbook used in restaurants.
+
+<textbook>
+[TEXTBOOK]
+</textbook>
+
+You check a test question for a system that searches this textbook for restaurant staff. Judge it strictly but fairly.
+
+Question: [QUESTION]
+Proposed answer: [ANSWER]
+
+Facts the answer is built from:
+[FACTS]
+
+Kind of question it should be: [KIND]
+
+Return:
+- reason: first, in two or three short sentences, check the answer and the facts against the textbook. The values below must agree with it.
+- natural: true if a restaurant worker could plausibly ask this. Casual wording, slang and missing punctuation are fine. False if it is an unlikely story, or two unrelated questions joined together.
+- fits_kind: true if the question matches the kind described above.
+- specific: true if the question makes sense on its own and has one clear answer.
+- answer_correct: true if the textbook supports the whole answer, for the situation in the question, and the answer leaves out nothing important.
+- needs_every_fact: true if the question cannot be fully answered when any one of the listed facts is missing. If there is only one fact, answer true.
+- places: for each fact, every place in the textbook that states it. Search from start to end, because the textbook repeats itself. Give the number of the fact and a quote of 4 to 20 words for each place, copied exactly, in one unbroken piece. A place counts only if it states the fact completely, for the same food, task and situation. A rule for one dish does not count for a general question, even if the number is the same.

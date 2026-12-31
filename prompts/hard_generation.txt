@@ -1,0 +1,27 @@
+Here is a food safety textbook used in restaurants.
+
+<textbook>
+[TEXTBOOK]
+</textbook>
+
+Write [COUNT] test questions for a system that searches this textbook for restaurant staff. The searcher will see only short passages of it.
+
+Kind of question: [KIND]
+
+Rules for every question:
+- Keep it short: one thing to find out, in one or two short sentences. Never ask for a list of limits, steps and corrective actions at once.
+- The textbook must contain the complete answer. Do not use outside knowledge.
+- The question must make sense to someone who has never seen the textbook. Never mention a book, text, table, figure, list or section.
+- Ask about something useful in the job, not about the names or events in an example story, and not about the beef stew recipe.
+- Do not copy phrases from the textbook into the question.
+- Every question must be about a different fact.
+
+Write one question for each starting point below. The starting point is only a place to look for a topic; use the whole textbook.
+
+[STARTS]
+
+For each question, return:
+- question: the question.
+- answer: a short answer that is correct and complete for what was asked, and nothing more. Do not explain where it comes from.
+- facts: the facts the answer is built from. For each one, give a short description, and a quote of 4 to 20 words that states it. Copy the quote exactly from the textbook, in one unbroken piece: never join separate parts, shorten it with "..." or fix mistakes in it.
+[NOTES]

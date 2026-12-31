@@ -6,7 +6,7 @@ The project starts from the spec and a restaurant food safety textbook in `data/
 
 Targets for the best config: MRR ≥ 0.85, Recall@5 ≥ 0.90, MAP ≥ 0.80, NDCG@5 ≥ 0.85.
 
-**Your choices:** a longer prose document as the main PDF, with the Cheesecake Factory menu as a second test (compared below); strict 1:1 question-to-chunk mapping for the main grid, with an optional hard set (Step 7b); extras are Cohere reranking, LLM-as-judge and Logfire. Out of scope: Turbopuffer, knowledge graph, Braintrust, SentenceTransformers.
+**Your choices:** a longer prose document as the main PDF, with the Cheesecake Factory menu as a second test (compared below); strict 1:1 question-to-chunk mapping for the main grid, with a separate hard set (Step 7b); extras are Cohere reranking, LLM-as-judge and Logfire. Out of scope: Turbopuffer, knowledge graph, Braintrust, SentenceTransformers.
 
 **Needed from you**
 - `OPENROUTER_API_KEY` in `.env`. This one key covers LLM, embeddings and reranking.
@@ -146,20 +146,23 @@ Real documents repeat themselves, so a search that finds another chunk with the 
 
 **Check:** no score drops compared with 1:1 scoring; you review 20 of the added labels.
 
-### Step 7b (optional): Hard set
-A separate test of about 30 harder questions. It does not replace the 1:1 set or choose the winner of the main grid.
-- Three kinds, about 10 each: questions with **several right chunks**, questions that **need two or three chunks**, and questions **worded like real staff** ("chicken's been out for 3 hours, can I still serve it?").
-- Write the questions once from the document, not from one config's chunks, and store the answer as evidence quotes. For each config, code marks every chunk that contains the evidence as right, so all configs answer the same questions. Pooled judging (Step 7a) then adds right chunks that word the answer differently.
-- For the several-right-chunks kind, start from Step 5 drafts rejected only because the answer also appeared elsewhere (`output/qa/rejected.json`).
-- Allow several `relevant_chunk_ids` for this set only. MAP and Recall then measure something different from MRR. For questions that need several chunks, also report how often all the evidence is in the top 5.
-- Finish and review the questions before running any search on them. Only the labels may grow afterwards, through pooled judging.
+### Step 7b: Hard set
+A separate test of 60 harder questions, run before Step 8 because the main set is nearly maxed out: the best setups already find the right chunk in the top 5 for almost every question. It does not replace the 1:1 set or choose the winner of the main grid.
+- Three kinds, 20 each: questions with **several right chunks**, questions that **need two or three chunks**, and questions **worded like real staff** ("chicken's been out for 3 hours, can I still serve it?").
+- Write the questions once from the whole document, not from one config's chunks, and store the answer as facts, each with short evidence quotes. For each config, code marks every chunk that contains a quote as right, so all configs answer the same questions.
+- For the several-right-chunks kind, start from Step 5 drafts that the judge rejected only because the answer also appeared elsewhere.
+- The judge reads the whole document and quotes every place that states each fact. Code checks the quotes.
+- A question that needs several chunks is kept only if no single chunk of any config has all its facts.
+- Allow several right chunks for this set only. MAP and Recall then measure something different from MRR. Report Hit@5 and MRR, and for questions that need several chunks, how often all the facts are in the top 5.
+- Finish and review the questions before running any search on them. Only the labels may grow afterwards, through pooled judging (Step 7a).
 - Run the top 3 setups from Step 7, plus the best BM25 setup as a baseline.
 
-**Check:** every evidence quote is found in at least one chunk of every config tested, or the question is dropped from all; you review all 30 questions; results are reported beside the main grid, never mixed with it.
+**Check:** every fact is found in at least one chunk of every config, or the question is dropped from all; you review every question; results are reported beside the main grid, never mixed with it. **Result: 58 questions passed the checks and 50 passed the review** (15 repeated, 16 several chunks, 19 staff wording).
 
 ### Step 8: Reranking and alpha
 - Rerank the best config's top 20, keep 10, and report the change in MRR, Recall@K, MAP, latency and cost.
-- Sweep alpha over 0.3, 0.5, 0.7, 0.9. Report it separately: tuning on the evaluation set is optimistic, so it does not replace the grid result.
+- Sweep alpha over 0.3, 0.5, 0.7, 0.9 on the main set, then check the best value on the hard set. Report it separately: tuning on the evaluation set is optimistic, so it does not replace the grid result.
+- Score reranking on both the main set and the hard set.
 
 **Check:** with/without table saved to `output/rerank_comparison.json`.
 

@@ -48,7 +48,7 @@ class StructuredLLM:
     def close(self):
         self._cache.close()
 
-    def ask(self, model: str, prompt: str, schema: type[BaseModel], effort: str) -> BaseModel:
+    def ask(self, model: str, prompt: str, schema: type[BaseModel], effort: str, max_tokens: int = LLM_MAX_TOKENS) -> BaseModel:
         request = [model, prompt, schema.model_json_schema(), effort]
         key = sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
         with self._lock:
@@ -64,7 +64,7 @@ class StructuredLLM:
                 messages=[{"role": "user", "content": prompt}],
                 response_model=schema,
                 max_retries=2,
-                max_tokens=LLM_MAX_TOKENS,
+                max_tokens=max_tokens,
                 extra_body={"reasoning": {"effort": effort}},
             )
         except Exception as error:

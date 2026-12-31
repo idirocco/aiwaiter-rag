@@ -274,3 +274,38 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - The 5 rejected additions stay in the scores, because removing them does not change the MRR of the top 7 setups. Removing all 20 keeps the same best setup.
 - Only chunks in some experiment's top 10 were judged. That covers every score reported here, but not every right chunk in the book.
 - The judge and the author of this code are both Claude models.
+
+### Iteration 10: Harder questions
+- **Date**: 2026-12-31
+- **Change**: Wrote a second question set from the whole document (`python -m src.pipeline hard`) and ran the top 3 setups of the grid and the best BM25 setup on it (`hard-search`). It has 50 questions: 15 whose answer is stated in several places, 16 that need several chunks, and 19 worded the way staff talk.
+- **Hypothesis**: The main set is too easy to separate the best setups. Harder questions will lower the scores, most of all for BM25 on staff wording.
+- **Result**: Scores drop a lot and BM25 falls behind, but the top 3 still cannot be separated.
+
+  Questions fully answered, meaning that every fact of the answer is in the top 5:
+
+  | Setup | All | 95% interval | Repeated | Several chunks | Staff wording | MRR |
+  |---|---:|---:|---:|---:|---:|---:|
+  | sentence_5, 3-large, hybrid | 0.74 | 0.62-0.86 | 14/15 | 7/16 | 16/19 | 0.70 |
+  | fixed_256, 3-large, vector | 0.68 | 0.54-0.80 | 14/15 | 6/16 | 14/19 | 0.71 |
+  | fixed_256, 3-large, hybrid | 0.62 | 0.48-0.76 | 14/15 | 3/16 | 14/19 | 0.70 |
+  | fixed_512, BM25 | 0.52 | 0.38-0.66 | 11/15 | 5/16 | 10/19 | 0.48 |
+
+- **Decision**: Keep the winner of the main grid. Use both sets in Step 8.
+- **Next step**: Step 8, reranking and the hybrid weight.
+
+**What it shows**
+- Questions that need several chunks are the weak point: the best setup fully answers 7 of 16. Most failures find one fact and miss another.
+- BM25 is the weakest on staff wording. Over all questions, only the gap to sentence_5 hybrid is clear: 13 questions answered only by sentence_5 hybrid against 2 only by BM25 (sign test, p = 0.007, not corrected for comparing several pairs).
+- sentence_5 returns more text: about 648 tokens in its top 5, against 286 for fixed_256 vector. With 10 chunks, a similar amount of text, fixed_256 vector fully answers 38 of 50, against 37 for the top 5 of sentence_5 hybrid. So its lead may come from the amount of text.
+- Going from the top 5 to the top 20 raises the fully answered questions from 37 to 43 for sentence_5 hybrid, from 34 to 40 for fixed_256 vector and from 31 to 41 for fixed_256 hybrid. That is the most a perfect reranker of 20 results could gain.
+
+**What it took to write the questions**
+- gpt-oss-120b, the Step 5 writer, was not good enough: in two trials 12 of 27 drafts passed, and many were long exam questions. GPT-6.2 Sol replaced it.
+- 61 of 127 drafts passed the checks in the full run. Repeated answers were the hardest kind: 18 of 62, so that kind never reached 20.
+- The author rejected 8 of the 58 questions, the same 8 that Claude had suggested, so the review was not independent. The reasons are in `data/hard_review.json`.
+- Cost: about $1.29, of which $0.96 was the full run. The search cost $0.0001.
+
+**Limits**
+- With 15 to 19 questions of each kind, one question moves a score by 5 to 7 points.
+- A chunk counts as right only if it contains one of the quotes the judge found. Some misses may be right answers in other words: for "do we only check the food is safe right before it goes out", sentence_5 hybrid returned a passage that says to follow safety steps throughout preparation.
+- The top 3 were chosen on the main set, so another setup could be better on these questions.
