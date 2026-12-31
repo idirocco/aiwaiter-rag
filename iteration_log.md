@@ -137,4 +137,8 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 **Limits**
 - The mix is mostly factual. About a third of the positions asked for conceptual questions and a sixth for comparative ones, but the writer often fell back to factual.
 - Removing questions with two right answers is fair, but it also removes some of the hardest cases, so scores may be a little optimistic.
-- Some weak questions remain, such as "What key factor should be closely monitored when handling food?". A person has not reviewed the set yet.
+- Some weak questions remain, such as "What key factor should be closely monitored when handling food?".
+- The author reviewed 20 questions on 2026-12-31, 5 per config, and rejected 2. Both stay in the set, because two isolated problems do not justify regenerating it:
+  - sentence_5, page 32: "How does checking the internal temperature differ from just relying on cooking times...?" The answer does not really compare the two.
+  - semantic_300, page 56: "What is the minimum internal temperature that cooked food must reach...?" Too general: the book gives lower temperatures for some foods, such as 70°C for ground meat and 63°C for eggs.
+- 2 of 20 suggests roughly 10% of the set may be weak, but a sample this small is only a rough guide.
