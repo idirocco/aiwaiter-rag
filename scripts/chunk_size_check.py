@@ -17,19 +17,24 @@ SETTINGS = [
 ]
 
 
-def main():
+def measure():
+    """Yield (chunker, size, overlap, chunks, average length, facts kept whole, total facts)."""
     path = find_pdf()
     facts = load_facts(path.name, PAGE_RANGE)
     if not facts:
         raise SystemExit("data/parser_facts.json has no facts for these pages of this PDF.")
     document = parse(path)
-    print("| Chunker | Size | Overlap | Chunks | Avg length | Facts whole |\n|---|---:|---:|---:|---:|---:|")
     for chunker, size, overlap in SETTINGS:
         settings = ChunkingConfig(parser=PARSER, chunker=chunker, chunk_size=size, overlap=overlap)
         chunks = chunk_document(document, settings)
         average = mean(len(chunk.text) for chunk in chunks)
-        whole = facts_kept_whole(document, chunks, facts)
-        print(f"| {chunker} | {size} | {overlap} | {len(chunks)} | {average:.0f} | {whole}/{len(facts)} |")
+        yield chunker, size, overlap, len(chunks), average, facts_kept_whole(document, chunks, facts), len(facts)
+
+
+def main():
+    print("| Chunker | Size | Overlap | Chunks | Avg length | Facts whole |\n|---|---:|---:|---:|---:|---:|")
+    for chunker, size, overlap, count, average, whole, total in measure():
+        print(f"| {chunker} | {size} | {overlap} | {count} | {average:.0f} | {whole}/{total} |")
 
 
 if __name__ == "__main__":
