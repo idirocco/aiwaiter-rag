@@ -19,9 +19,8 @@ def build_chunks(pdf_path):
     return {name: chunk_document(document, chunking) for name, chunking in config.CHUNKING_CONFIGS.items()}
 
 
-def estimate_cost(chunks, cache_path=CACHE_PATH):
+def estimate_cost(texts, cache_path=CACHE_PATH):
     """Return {model: (new texts, tokens, dollars)} for the texts that are not cached yet."""
-    texts = [chunk.text for group in chunks.values() for chunk in group]
     estimate = {}
     for model, price in config.EMBEDDING_PRICES.items():
         new = missing_texts(texts, model, cache_path)
@@ -47,7 +46,7 @@ def _finds_itself(store, chunks, vectors):
 def embed_chunks(pdf_path, console=None, cache_path=CACHE_PATH):
     console = console or Console()
     chunks = build_chunks(pdf_path)
-    estimate = estimate_cost(chunks, cache_path)
+    estimate = estimate_cost([chunk.text for group in chunks.values() for chunk in group], cache_path)
     print_estimate(estimate, console)
     total = sum(dollars for _, _, dollars in estimate.values())
     if total > config.MAX_EMBEDDING_COST:

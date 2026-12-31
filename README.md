@@ -2,7 +2,7 @@
 
 A retrieval-augmented generation (RAG) pipeline for PDF documents that finds its best setup by measurement. It is designed to compare 24 combinations of chunking, embedding model and retrieval method on the PDF you give it. It is being developed with a restaurant food safety textbook.
 
-> **Status: early development.** The scaffold, PDF parsing, chunking, embeddings and question generation (steps 1 to 5 of 9) are built. Retrieval and evaluation are not implemented yet, so there are no results to report. See the [roadmap](#roadmap).
+> **Status: early development.** The scaffold, PDF parsing, chunking, embeddings, question generation and retrieval (steps 1 to 6 of 9) are built. The full evaluation is not implemented yet; early retrieval results are in the [iteration log](iteration_log.md). See the [roadmap](#roadmap).
 
 ## How it will work
 
@@ -95,6 +95,12 @@ Write the test questions with one model and check them with another, saving them
 python -m src.pipeline qa
 ```
 
+Compare BM25, vector and hybrid search on those questions. Run `embed` and `qa` first. **This makes paid API calls** to embed the questions, well under $0.01 for the textbook, and they are cached too:
+
+```bash
+python -m src.pipeline retrieve
+```
+
 Run the tests:
 
 ```bash
@@ -117,10 +123,12 @@ src/
   chunk_report.py       Chunk counts, boundary checks and samples
   embeddings.py         Batched embeddings with a disk cache
   vector_store.py       FAISS index with add, get, update, delete and search
+  retrievers.py         BM25, vector and hybrid search
   embedding_report.py   Cost estimate and index building
   llm.py                Structured LLM calls with a cache and spending limit
   qa_generation.py      Question writing, code checks and judging
   qa_report.py          Question summary and samples
+  retrieval_report.py   Comparison of the three search methods
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
@@ -139,7 +147,7 @@ iteration_log.md        Measured results and decisions
 - [x] 3. Chunking
 - [x] 4. Embeddings and FAISS index
 - [x] 5. Synthetic question generation, checked by an LLM judge
-- [ ] 6. BM25, vector and hybrid retrieval
+- [x] 6. BM25, vector and hybrid retrieval
 - [ ] 7. Metrics and the 24-experiment grid search
 - [ ] 7a. Second score that accepts every chunk with the right answer
 - [ ] 7b. Optional: a harder question set with several right chunks

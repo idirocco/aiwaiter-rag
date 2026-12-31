@@ -142,3 +142,43 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
   - sentence_5, page 32: "How does checking the internal temperature differ from just relying on cooking times...?" The answer does not really compare the two.
   - semantic_300, page 56: "What is the minimum internal temperature that cooked food must reach...?" Too general: the book gives lower temperatures for some foods, such as 70°C for ground meat and 63°C for eggs.
 - 2 of 20 suggests roughly 10% of the set may be weak, but a sample this small is only a rough guide.
+
+### Iteration 7: Compare BM25, vector and hybrid retrieval
+- **Date**: 2026-12-31
+- **Change**: Added the three retrieval methods and ran all 220 questions through them (`python -m src.pipeline retrieve`). Hybrid rescales both scores to 0-1 for each question, then uses 70% vector and 30% BM25.
+- **Hypothesis**: Hybrid beats either method alone, because they fail on different questions.
+- **Result**: Supported overall.
+
+  | Method | Embedding | Recall@5 | MRR@10 |
+  |---|---|---:|---:|
+  | BM25 | none | 0.895 | 0.795 |
+  | Vector | 3-small | 0.914 | 0.802 |
+  | Vector | 3-large | 0.914 | 0.800 |
+  | Hybrid | 3-small | 0.973 | 0.861 |
+  | Hybrid | 3-large | 0.973 | 0.878 |
+
+  MRR@10 by chunking config, 55 questions each:
+
+  | Config | BM25 | Vector small | Vector large | Hybrid small | Hybrid large |
+  |---|---:|---:|---:|---:|---:|
+  | fixed_256 | 0.786 | 0.891 | 0.924 | 0.881 | 0.912 |
+  | fixed_512 | 0.856 | 0.782 | 0.751 | 0.879 | 0.858 |
+  | sentence_5 | 0.745 | 0.812 | 0.820 | 0.886 | 0.901 |
+  | semantic_300 | 0.792 | 0.721 | 0.704 | 0.800 | 0.839 |
+
+  Estimated cost: $0.0006 for 215 distinct questions.
+- **Decision**: Keep all three for the grid.
+- **Next step**: Step 7, all metrics and the full grid search.
+
+**What the comparison shows**
+- With 3-large, hybrid MRR is 0.078 above vector (95% bootstrap interval 0.043 to 0.114) and 0.083 above BM25 (0.045 to 0.121). The questions come from the same places in the book for every config, so they are not fully independent and the real intervals are somewhat wider.
+- Vector and BM25 are tied overall, and so are the two embedding models with hybrid.
+- Hybrid is not best everywhere: on fixed_256, vector alone scores slightly higher with both models, well within what chance could explain.
+- BM25 and vector miss different questions. With 3-large, the right chunk is outside the top 5 for 23 questions with BM25, 19 with vector, 5 with both, and 6 with hybrid.
+- Rescaling matters. In a one-off test with 3-large, adding the raw scores 70/30 gave MRR 0.810 instead of 0.878, and the same first result as BM25 for 213 of 220 questions (166 with rescaling), because BM25 scores are much larger.
+- The spec's reference shows hybrid MRR of 0-6%, which it describes as a sign of broken score rescaling. That does not happen here: hybrid gives the same ranking as vector at alpha 1 and as BM25 at alpha 0, for all 440 question and model pairs.
+
+**Limits**
+- Synthetic questions often reuse the book's words, which favors BM25.
+- The BM25 tokenizer is deliberately simple: no stemming and no stop word list. It was fixed before seeing any score.
+- Alpha 0.7 comes from the plan and was not tuned. Step 8 compares other values.

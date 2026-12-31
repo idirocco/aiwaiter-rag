@@ -1,4 +1,4 @@
-"""Draw the blog post charts into blog/images/. Run after `qa`: python -m scripts.blog_charts"""
+"""Draw the blog post charts into blog/images/. Run after `retrieve`: python -m scripts.blog_charts"""
 
 import json
 
@@ -11,6 +11,9 @@ from matplotlib.path import Path
 
 from scripts.chunk_size_check import measure
 from src.config import OUTPUT_DIR, ROOT
+from src.embeddings import embed_texts
+from src.retrieval_report import evaluate, load_questions, load_store
+from src.retrievers import BM25Retriever, HybridRetriever, VectorRetriever
 
 IMAGES = ROOT / "blog" / "images"
 BLUE, ORANGE, MUTED = "#257de0", "#f47230", "#c4c4c4"
@@ -93,22 +96,44 @@ def rejection_groups():
     return counts
 
 
-def rejection_chart():
-    counts = rejection_groups()
-    figure, axes = _figure(
-        "Most common problem: a second right answer",
-        f"Why {sum(counts.values())} AI-written draft questions were rejected", 3.7, 0.34,
-    )
+def _bar_chart(name, title, subtitle, counts, highlight, height, left):
+    figure, axes = _figure(title, subtitle, height, left)
     axes.set(xlim=(0, max(counts.values()) * 1.1), ylim=(len(counts) - 0.5, -0.5))
     axes.xaxis.set_visible(False)
     axes.yaxis.set_ticks(range(len(counts)), counts, color=TEXT)
     figure.subplots_adjust(bottom=0.05)
-    for at, count in enumerate(counts.values()):
-        _bar(axes, at, count, 0.55, BLUE if at == 0 else MUTED)
-        axes.annotate(str(count), (count, at), xytext=(6, 0), textcoords="offset points", va="center", color=TEXT, fontweight="bold" if at == 0 else "normal")
-    _save(figure, "rejected-drafts.png")
+    for at, (label, count) in enumerate(counts.items()):
+        _bar(axes, at, count, 0.55, BLUE if label == highlight else MUTED)
+        axes.annotate(str(count), (count, at), xytext=(6, 0), textcoords="offset points", va="center", color=TEXT, fontweight="bold" if label == highlight else "normal")
+    _save(figure, name)
+
+
+def rejection_chart():
+    counts = rejection_groups()
+    _bar_chart(
+        "rejected-drafts.png", "Most common problem: a second right answer",
+        f"Why {sum(counts.values())} AI-written draft questions were rejected", counts, "Another chunk also had the answer", 3.7, 0.34,
+    )
+
+
+def missed_chart(model="text-embedding-3-large"):
+    questions = load_questions()
+    texts = [question.question for group in questions.values() for question in group]
+    vectors, _ = embed_texts(texts, model)
+    embed_query = dict(zip(texts, vectors)).__getitem__
+    missed = {"Keyword search": 0, "Vector search": 0, "Both combined": 0}
+    for name, group in questions.items():
+        store = load_store(name, model, group)
+        bm25, vector = BM25Retriever(store.chunks), VectorRetriever(store, embed_query)
+        for label, retriever in zip(missed, (bm25, vector, HybridRetriever(bm25, vector))):
+            missed[label] += sum(not found for _, found, *_ in evaluate(retriever, group))
+    _bar_chart(
+        "missed-questions.png", "Two tied methods miss far less together",
+        f"Questions, out of {len(texts)}, where the right chunk was not in the top 5", missed, "Both combined", 2.7, 0.2,
+    )
 
 
 if __name__ == "__main__":
     rejection_chart()
     chunk_size_chart()
+    missed_chart()

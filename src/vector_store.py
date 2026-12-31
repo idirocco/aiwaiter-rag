@@ -25,6 +25,10 @@ class VectorStore:
     def dimension(self) -> int:
         return self._index.d
 
+    @property
+    def chunks(self) -> list[Chunk]:
+        return list(self._chunks.values())
+
     def _prepare(self, vectors, count):
         vectors = np.array(vectors, dtype=np.float32, ndmin=2)  # a copy: normalize_L2 works in place
         if vectors.shape != (count, self.dimension):

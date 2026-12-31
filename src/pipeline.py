@@ -41,6 +41,15 @@ def _qa():
     _run_on_pdf(generate_and_report)
 
 
+def _retrieve():
+    from src.retrieval_report import compare_retrievers
+
+    try:
+        compare_retrievers()
+    except ValueError as error:
+        raise SystemExit(f"Could not compare the retrieval methods: {error}")
+
+
 # name: (help text, needs API key, function). Later steps are added here as they are built.
 STEPS = {
     "check": ("verify packages, NLTK data, PDF and API key (makes no API calls)", True, _check),
@@ -48,6 +57,7 @@ STEPS = {
     "chunk": ("split the text four ways and save the chunks", False, _chunk),
     "embed": ("embed the chunks with both models and build the FAISS indexes (paid API calls)", True, _embed),
     "qa": ("write and check synthetic questions for each config (paid API calls)", True, _qa),
+    "retrieve": ("compare BM25, vector and hybrid search on the questions (paid API calls)", True, _retrieve),
 }
 
 
