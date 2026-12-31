@@ -107,6 +107,12 @@ Run all 24 combinations, print them ranked by MRR, and save `output/results.json
 python -m src.pipeline grid
 ```
 
+Find every chunk that answers each question, not only the one it was written from, and score the 24 experiments again. Run `grid` first. A judge model reads everything any experiment found, and results go to `output/pooled/`, with 20 added answers to review by hand. **This makes paid API calls**, about $0.35 for the textbook, and no new call starts once a run has spent `MAX_POOL_COST`. Replies are cached:
+
+```bash
+python -m src.pipeline pool
+```
+
 Run the tests:
 
 ```bash
@@ -137,10 +143,11 @@ src/
   retrieval_report.py   Comparison of the three search methods
   metrics.py            Recall, Precision, MRR, MAP and NDCG
   grid_search.py        All 24 experiments, ranking and best setup
+  pooled_judging.py     Second score that accepts every right chunk
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
-prompts/                Prompts for the question writer and judge
+prompts/                Prompts for the question writer and the judges
 scripts/                One-off experiments
 tests/                  Test suite
 Specs.md                Project requirements
@@ -157,7 +164,7 @@ iteration_log.md        Measured results and decisions
 - [x] 5. Synthetic question generation, checked by an LLM judge
 - [x] 6. BM25, vector and hybrid retrieval
 - [x] 7. Metrics and the 24-experiment grid search
-- [ ] 7a. Second score that accepts every chunk with the right answer
+- [x] 7a. Second score that accepts every chunk with the right answer
 - [ ] 7b. Optional: a harder question set with several right chunks
 - [ ] 8. Cohere reranking and hybrid weight comparison
 - [ ] 9. Charts and write-up

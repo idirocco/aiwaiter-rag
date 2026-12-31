@@ -59,6 +59,15 @@ def _grid():
         raise SystemExit(f"Grid search problem: {error}")
 
 
+def _pool():
+    from src.pooled_judging import run_pool
+
+    try:
+        run_pool()
+    except ValueError as error:
+        raise SystemExit(f"Pooled judging problem: {error}")
+
+
 # name: (help text, needs API key, function). Later steps are added here as they are built.
 STEPS = {
     "check": ("verify packages, NLTK data, PDF and API key (makes no API calls)", True, _check),
@@ -68,6 +77,7 @@ STEPS = {
     "qa": ("write and check synthetic questions for each config (paid API calls)", True, _qa),
     "retrieve": ("compare BM25, vector and hybrid search on the questions (paid API calls)", True, _retrieve),
     "grid": ("run all 24 combinations and save the best one (paid API calls)", True, _grid),
+    "pool": ("find every chunk that answers each question and score again (paid API calls)", True, _pool),
 }
 
 

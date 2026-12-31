@@ -1,4 +1,4 @@
-"""Draw the blog post charts into blog/images/. Run after `grid`: python -m scripts.blog_charts"""
+"""Draw the blog post charts into blog/images/. Run after `pool`: python -m scripts.blog_charts"""
 
 import json
 
@@ -135,10 +135,14 @@ def missed_chart(model="text-embedding-3-large"):
     )
 
 
-def grid_chart():
-    """Show the MRR and its 95% interval for the 20 different setups."""
+def _label(name, model, method):
     chunking = {"fixed_256": "256 characters", "fixed_512": "512 characters", "sentence_5": "5 sentences", "semantic_300": "Semantic"}
     searches = {"bm25": "keyword", "vector": "vector", "hybrid": "hybrid"}
+    return f"{chunking[name]}, {searches[method]}" + ("" if method == "bm25" else f", {model.split('-')[-1]}")
+
+
+def grid_chart():
+    """Show the MRR and its 95% interval for the 20 different setups."""
     done, labels = {}, {}
     for model in EMBEDDING_DIMENSIONS:
         for name in CHUNKING_CONFIGS:
@@ -148,7 +152,7 @@ def grid_chart():
                 key = experiment_id(name, model, method)
                 saved = json.loads((OUTPUT_DIR / "experiments" / f"{key}.json").read_text(encoding="utf-8"))
                 done[key] = (name, ExperimentResult.model_validate(saved["result"]), saved["retrieved"], saved["chunks"])
-                labels[key] = f"{chunking[name]}, {searches[method]}" + ("" if method == "bm25" else f", {model.split('-')[-1]}")
+                labels[key] = _label(name, model, method)
     done = dict(sorted(done.items(), key=lambda item: -item[1][1].metrics.mrr))
     intervals = compare_to_best(done, load_questions())
     figure, axes = _figure(
@@ -170,8 +174,33 @@ def grid_chart():
     _save(figure, "grid-search-results.png")
 
 
+def pooled_chart(count=7):
+    """Show how the best setups moved when every right chunk was accepted."""
+    labels = {
+        experiment_id(name, model, method): _label(name, model, method)
+        for model in EMBEDDING_DIMENSIONS for name in CHUNKING_CONFIGS for method in RETRIEVAL_METHODS
+    }
+    rows = json.loads((OUTPUT_DIR / "pooled" / "results.json").read_text(encoding="utf-8"))[:count]
+    figure, axes = _figure("The scores got closer, but the winner stayed", f"MRR of the {count} best setups", 4.4, 0.33)
+    figure.subplots_adjust(top=0.72)
+    axes.set(xlim=(0.85, 0.935), ylim=(count - 0.5, -0.6))
+    axes.yaxis.set_ticks(range(count), [labels[row["experiment_id"]] for row in rows], color=TEXT)
+    axes.xaxis.set_ticks([0.86, 0.88, 0.90, 0.92])
+    axes.xaxis.set_major_formatter("{x:.2f}")
+    axes.grid(axis="x", color=GRID, linewidth=0.8)
+    before, after = [row["mrr"] for row in rows], [row["mrr_all"] for row in rows]
+    axes.hlines(range(count), before, after, color=MUTED, linewidth=2, zorder=2)
+    axes.scatter(before, range(count), s=70, color="#9a9a9a", edgecolor="white", linewidth=1.5, zorder=3, label="One right chunk per question")
+    axes.scatter(after, range(count), s=70, color=BLUE, edgecolor="white", linewidth=1.5, zorder=4, label="Every right chunk")
+    for at, score in enumerate(after):
+        axes.annotate(f"{score:.3f}", (score, at), xytext=(9, 0), textcoords="offset points", va="center", color=TEXT, fontsize=10, fontweight="bold" if at == 0 else "normal")
+    figure.legend(loc="upper left", bbox_to_anchor=(0.015, 0.84), ncols=2, frameon=False, labelcolor=TEXT, fontsize=10, handletextpad=0.2)
+    _save(figure, "every-right-chunk.png")
+
+
 if __name__ == "__main__":
     rejection_chart()
     chunk_size_chart()
     missed_chart()
     grid_chart()
+    pooled_chart()

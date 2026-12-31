@@ -234,3 +234,43 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - The score measures finding the chunk, not the quality of its text. fixed_256 scores highest here but cuts 7 of the 25 facts (Iteration 4), and a fact cut in half probably rarely becomes a question (not measured).
 - Each config has its own questions, so comparisons between configs are approximate. The ties are estimated by resampling places in the book, which all configs share.
 - MAP equals MRR, and Precision@5 cannot pass 0.200, because each question has one right chunk.
+
+### Iteration 9: Accept every chunk with the right answer
+- **Date**: 2026-12-31
+- **Change**: Claude Haiku 5.5 judged every chunk that any experiment put in its top 10: 4,233 question and chunk pairs, shuffled and without their origin (`python -m src.pipeline pool`). The 24 experiments were then scored again, accepting every right chunk.
+- **Hypothesis**: Accepting only one right chunk understates the configs with overlap, and could change the best setup.
+- **Result**: The first part is supported, the second is not. 33 right chunks were added, for 22 of the 220 questions. The best setup stays the same.
+
+  | Config | Chunks added | Questions with several right chunks | Source chunk accepted |
+  |---|---:|---:|---:|
+  | fixed_256 | 9 | 6/55 | 53/55 |
+  | fixed_512 | 10 | 7/55 | 53/55 |
+  | sentence_5 | 13 | 8/55 | 52/55 |
+  | semantic_300 | 1 | 1/55 | 54/55 |
+
+  | Setup | MRR, one right chunk | MRR, every right chunk | Place |
+  |---|---:|---:|---|
+  | fixed_256, 3-large, vector | 0.924 | 0.924 | 1 to 1 |
+  | sentence_5, 3-large, hybrid | 0.901 | 0.913 | 3 to 2 |
+  | fixed_256, 3-large, hybrid | 0.912 | 0.912 | 2 to 3 |
+  | sentence_5, 3-small, hybrid | 0.886 | 0.908 | 5 to 4 |
+  | fixed_512, 3-small, hybrid | 0.879 | 0.898 | 7 to 5 |
+
+  Hit@5 (at least one right chunk in the top 5) changed for only one of the 24 rows. Cost: $0.345 for the full run and $0.034 for a discarded first trial. A second run made no calls and gave identical files.
+- **Decision**: Keep the one-chunk score as the main one, as in the spec, and report this one beside it.
+- **Next step**: Step 8, reranking and the hybrid weight.
+
+**What the second score shows**
+- The top of the table is even closer. In a one-off check, the best setup came first in 37% of 10,000 resamples, down from 52%.
+- The gains went to fixed_512 and sentence_5, by up to 0.045 MRR. No fixed_256 or semantic_300 score changed: where they had added chunks, the source chunk already ranked first or the new one was no higher.
+- The one-chunk rule was not hiding a different winner. The question checks in Step 5 had already removed most questions with two right answers.
+
+**What the checks caught**
+- In a first trial, the judge accepted chunks with the right number for the wrong situation, such as a beef stew recipe for a general reheating question. It now decides separately whether the situation matches and whether the answer is complete, and both are required. The second trial had 12 new questions besides the first 20.
+- The judge accepted the hidden source chunk for 212 of 220 questions (96%). In 2 of the 8 misses it said yes, but its quote was not one exact piece of the chunk. Several others are chunks that do not stand on their own, such as table rows cut off from their heading or a list that never says what it lists. They still count as right.
+
+**Limits**
+- The author reviewed 20 of the 33 additions on 2026-12-31 and rejected 5, agreeing with the 5 that Claude had flagged as doubtful, so the review was not independent. For example, a chunk about receiving meat was accepted for a question about produce.
+- The 5 rejected additions stay in the scores, because removing them does not change the MRR of the top 7 setups. Removing all 20 keeps the same best setup.
+- Only chunks in some experiment's top 10 were judged. That covers every score reported here, but not every right chunk in the book.
+- The judge and the author of this code are both Claude models.

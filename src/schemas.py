@@ -97,6 +97,18 @@ class QAVerdict(StrictModel):
     other_passages: list[int]
 
 
+class PassageVerdict(StrictModel):
+    passage: int
+    reason: str  # first, so the judge explains itself before it decides
+    same_situation: bool
+    complete: bool
+    evidence: str
+
+
+class PoolVerdicts(StrictModel):
+    verdicts: list[PassageVerdict]
+
+
 class QAExample(StrictModel):
     question: NonBlank
     answer: NonBlank

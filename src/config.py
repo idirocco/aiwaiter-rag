@@ -64,6 +64,8 @@ LLM_MAX_TOKENS = 4000
 # Dollars per million input and output tokens on OpenRouter, checked 2026-12-31.
 LLM_PRICES = {QA_MODEL: (0.09, 0.36), JUDGE_MODEL: (0.10, 0.50)}
 MAX_QA_COST = 1.00  # dollars per run; no new call starts once this is spent
+POOL_BATCH_SIZE = 5  # chunks the judge reads at once when looking for every right answer
+MAX_POOL_COST = 1.00  # dollars per run
 QUERY_TIMING_SAMPLES = 20  # questions embedded one at a time, uncached, to measure real response time
 BOOTSTRAP_SAMPLES = 10_000
 K_VALUES = (1, 3, 5, 10)

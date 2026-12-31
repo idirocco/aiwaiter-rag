@@ -57,7 +57,7 @@ class StructuredLLM:
                 self.cached_calls += 1
                 return schema.model_validate_json(row[0])
             if self.cost >= self.max_cost:
-                raise SpendingLimitReached(f"Stopped after spending ${self.cost:.2f}. The limit is MAX_QA_COST.")
+                raise SpendingLimitReached(f"Stopped after spending ${self.cost:.2f}. The limit is ${self.max_cost:.2f}, set in src/config.py.")
         try:
             reply, completion = instructor_client().chat.completions.create_with_completion(
                 model=model,

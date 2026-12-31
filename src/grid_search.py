@@ -115,18 +115,20 @@ def run_experiments(questions, console):
     return done, failures
 
 
-def compare_to_best(done, questions):
+def compare_to_best(done, questions, relevant=None):
     """Return {experiment ID: (low, high, tied with best)}: the MRR interval, and whether chance could explain the gap.
 
     Every config has questions from the same places in the book, so places are resampled, not single questions.
+    `done` starts with the best experiment. `relevant` replaces the single right chunk of each question.
     """
+    relevant = relevant or {name: [set(question.relevant_chunk_ids) for question in group] for name, group in questions.items()}
     slots = [[question.metadata.slot for question in group] for group in questions.values()]
     if any(group != slots[0] for group in slots):
         raise ValueError("the configs have questions from different places. Run the qa step again.")
     draws = np.random.default_rng(0).integers(0, len(slots[0]), (config.BOOTSTRAP_SAMPLES, len(slots[0])))
     means = {}
     for key, (name, _, retrieved, _) in done.items():
-        ranks = [metrics.reciprocal_rank(ids, set(q.relevant_chunk_ids)) for ids, q in zip(retrieved, questions[name], strict=True)]
+        ranks = [metrics.reciprocal_rank(ids, right) for ids, right in zip(retrieved, relevant[name], strict=True)]
         means[key] = np.array(ranks)[draws].mean(axis=1)
     best = next(iter(done))
     return {

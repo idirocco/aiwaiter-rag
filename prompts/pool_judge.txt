@@ -1,0 +1,20 @@
+You judge search results for restaurant staff. A person asked the question below, and a search system returned some passages from a food safety textbook. Decide, for each passage on its own, whether it would have given the person the answer.
+
+The reference answer shows which fact the question is after. Another passage may word it differently, or give more detail.
+
+Give one verdict for every passage, in the order shown:
+
+- passage: its number.
+- reason: first, in one short sentence, compare what the passage says with the question and the reference answer. The values below must agree with it.
+- same_situation: true only if the passage is about the same food, task and situation as the question. A rule that clearly covers the question's case counts, such as a rule for all reheated food when the question is about reheating soup. A rule for one dish, one recipe or a different step does not count for a general question, even if the number is the same.
+- complete: true only if this passage alone gives the whole answer, with nothing missing and nothing you have to assume.
+- evidence: if both are true, the words in the passage that give the answer, copied exactly, in one unbroken piece. Otherwise leave it empty.
+
+Matching the reference answer is not enough: the passage must answer this question. If your reason needs a "but", "though" or "only as an example", at least one value is false. When in doubt, choose false.
+
+Judge each passage separately. Several passages may answer the question, or none.
+
+Question: [QUESTION]
+Reference answer: [ANSWER]
+
+[PASSAGES]
