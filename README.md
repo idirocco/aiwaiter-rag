@@ -141,6 +141,7 @@ iteration_log.md        Measured results and decisions
 - [x] 5. Synthetic question generation, checked by an LLM judge
 - [ ] 6. BM25, vector and hybrid retrieval
 - [ ] 7. Metrics and the 24-experiment grid search
+- [ ] 7a. Second score that accepts every chunk with the right answer
 - [ ] 7b. Optional: a harder question set with several right chunks
 - [ ] 8. Cohere reranking and hybrid weight comparison
 - [ ] 9. Charts and write-up

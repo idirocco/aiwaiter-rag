@@ -136,12 +136,23 @@ Each step starts only when requested and ends with a check that must pass before
 
 **Check:** 24 of 24 complete, all reported against targets.
 
+### Step 7a: Accept every right chunk (pooled judging)
+Real documents repeat themselves, so a search that finds another chunk with the full answer should not lose points. This adds a second score; the 1:1 score stays the main one, as in the spec.
+- For each of the 220 questions, pool the top 10 from every BM25, vector and hybrid run on that config, and remove duplicates.
+- The judge decides for each pooled chunk whether it fully answers the question. It sees the chunks in shuffled order and is never told which method found them or how they ranked.
+- The source chunk always counts as right. Questions are never changed or removed at this point; only labels are added.
+- Report MRR and Hit@5 (at least one right chunk in the top 5) beside the 1:1 scores, how many questions gained a second right chunk, and whether the best setup changes.
+- Estimate the cost before running, and cache the verdicts.
+
+**Check:** no score drops compared with 1:1 scoring; you review 20 of the added labels.
+
 ### Step 7b (optional): Hard set
 A separate test of about 30 harder questions. It does not replace the 1:1 set or choose the winner of the main grid.
 - Three kinds, about 10 each: questions with **several right chunks**, questions that **need two or three chunks**, and questions **worded like real staff** ("chicken's been out for 3 hours, can I still serve it?").
-- Write the questions once from the document, not from one config's chunks, and store the answer as evidence quotes. For each config, code marks every chunk that contains the evidence as right, so all configs answer the same questions.
+- Write the questions once from the document, not from one config's chunks, and store the answer as evidence quotes. For each config, code marks every chunk that contains the evidence as right, so all configs answer the same questions. Pooled judging (Step 7a) then adds right chunks that word the answer differently.
+- For the several-right-chunks kind, start from Step 5 drafts rejected only because the answer also appeared elsewhere (`output/qa/rejected.json`).
 - Allow several `relevant_chunk_ids` for this set only. MAP and Recall then measure something different from MRR. For questions that need several chunks, also report how often all the evidence is in the top 5.
-- Finish and review the set before running any search on it.
+- Finish and review the questions before running any search on them. Only the labels may grow afterwards, through pooled judging.
 - Run the top 3 setups from Step 7, plus the best BM25 setup as a baseline.
 
 **Check:** every evidence quote is found in at least one chunk of every config tested, or the question is dropped from all; you review all 30 questions; results are reported beside the main grid, never mixed with it.
