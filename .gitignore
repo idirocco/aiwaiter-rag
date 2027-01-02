@@ -18,4 +18,3 @@ __pycache__/
 # Source documents and generated output
 data/*.pdf
 output/
-visualizations/

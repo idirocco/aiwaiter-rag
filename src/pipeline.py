@@ -92,6 +92,23 @@ def _rerank():
     _run_on_pdf(compare_reranking)
 
 
+def _charts():
+    from src.visualization import draw_charts
+
+    try:
+        draw_charts()
+    except ValueError as error:
+        raise SystemExit(f"Could not draw the charts: {error}")
+
+
+def _all():
+    """Run every step in order. A step that fails stops the run."""
+    for name, (_, _, run) in STEPS.items():
+        if name != "all":
+            print(f"\n=== {name} ===", flush=True)
+            run()
+
+
 # name: (help text, needs API key, function). Later steps are added here as they are built.
 STEPS = {
     "check": ("verify packages, NLTK data, PDF and API key (makes no API calls)", True, _check),
@@ -106,6 +123,8 @@ STEPS = {
     "hard-search": ("run the best setups on the harder questions (paid API calls)", True, _hard_search),
     "alpha": ("compare weights of vector and keyword search in hybrid (embeds only new questions)", True, _alpha),
     "rerank": ("rerank the results of the best setups and compare (paid API calls)", True, _rerank),
+    "charts": ("draw the six charts of the grid results", False, _charts),
+    "all": ("run every step in order (paid API calls for anything not cached)", True, _all),
 }
 
 

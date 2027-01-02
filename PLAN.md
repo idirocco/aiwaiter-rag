@@ -56,7 +56,8 @@ Follows `resume-coach-synthetic-data-pipeline`: `src/` package, `python3 -m src.
 
 ```
 data/  prompts/{qa_generation,qa_judge}.txt  tests/
-output/  visualizations/                     # gitignored
+output/                                      # gitignored
+visualizations/  RESULTS.md
 src/ config.py schemas.py clients.py startup_checks.py pipeline.py
      parsers.py chunkers.py embeddings.py vector_store.py retrievers.py
      qa_generation.py qa_judge.py metrics.py grid_search.py reranker.py
@@ -168,7 +169,7 @@ A separate test of 60 harder questions, run before Step 8 because the main set i
 
 ### Step 9: Charts and write-up
 - The spec's six PNGs in `visualizations/`.
-- `README.md`, `iteration_log.md` in the spec's format with measured numbers only, the reference-pattern comparison (spec Step 5) and self-evaluation answers (Step 6).
+- `README.md`, `iteration_log.md` in the spec's format with measured numbers only, and `RESULTS.md` with the reference-pattern comparison (spec Step 5) and self-evaluation answers (Step 6).
 
 **Check:** all six charts reviewed by eye.
 
@@ -185,6 +186,6 @@ A separate test of 60 harder questions, run before Step 8 because the main set i
 ## Verification
 
 1. `python3 -m pytest`, with no network calls. Covers chunk offsets and overlap, word boundaries, table rows, hand-calculated metrics, score normalization, FAISS CRUD, QA validation, and grid failure/resume.
-2. `python3 -m src.pipeline --smoke`: a few pages and 3 questions per config, end to end, before the full run.
-3. `python3 -m src.pipeline`: full run. Confirm 24 results, best config, rerank comparison and six PNGs.
+2. A small paid trial before each full paid run. (This replaced the planned `--smoke` option.)
+3. `python3 -m src.pipeline all`: full run. Confirm 24 results, best config, rerank comparison and six PNGs.
 4. Run it again: chunks, embeddings and QA come from cache, and quality metrics are identical.

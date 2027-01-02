@@ -1,10 +1,20 @@
 # aiwaiter-rag
 
-A retrieval-augmented generation (RAG) pipeline for PDF documents that finds its best setup by measurement. It is designed to compare 24 combinations of chunking, embedding model and retrieval method on the PDF you give it. It is being developed with a restaurant food safety textbook.
+A retrieval-augmented generation (RAG) pipeline for PDF documents that finds its best setup by measurement. It compares 24 combinations of chunking, embedding model and retrieval method on the PDF you give it, then adds a harder question set and reranking. It was developed with a restaurant food safety textbook.
 
-> **Status: early development.** The scaffold, PDF parsing, chunking, embeddings, question generation retrieval and the 24-combination grid search (steps 1 to 7 of 9) are built. Results so far are in the [iteration log](iteration_log.md). See the [roadmap](#roadmap).
+## Results
 
-## How it will work
+| Setup | MRR | Recall@5 | Time per question |
+|---|---:|---:|---:|
+| Best of the grid: 256-character chunks, `text-embedding-3-large`, vector search | 0.924 | 0.964 | about 0.6 s |
+| The same, with Cohere reranking | **0.979** | **1.000** | about 1.1 s |
+| No embeddings: 512-character chunks, BM25, with Cohere reranking | 0.964 | 0.982 | about 0.6 s |
+
+On this data, the third row cannot be told apart from the second. [`RESULTS.md`](RESULTS.md) has the charts, the harder questions, the comparison with the reference findings and the limits. The [iteration log](iteration_log.md) has every step.
+
+![Grouped bars of MRR by chunking config and search method. Vector is highest for fixed_256. Hybrid is highest for the other three.](visualizations/retrieval_methods.png)
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -137,6 +147,18 @@ Rerank the top 20 results of the best setups with a Cohere model and compare the
 python -m src.pipeline rerank
 ```
 
+Draw the six charts of the grid results into `visualizations/`:
+
+```bash
+python -m src.pipeline charts
+```
+
+Or run every step in order. **Without the caches this makes paid API calls**, about $2 for the textbook. Note that it does not pause for you to review the hard questions:
+
+```bash
+python -m src.pipeline all
+```
+
 Run the tests:
 
 ```bash
@@ -173,6 +195,7 @@ src/
   alpha_sweep.py        Compares hybrid weights
   reranker.py           Cohere reranking, with its cache
   rerank_comparison.py  Scores with and without reranking
+  visualization.py      The six charts of the grid results
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
@@ -180,6 +203,8 @@ data/hard_review.json   Hard questions rejected by hand
 prompts/                Prompts for the question writer and the judges
 scripts/                One-off experiments
 tests/                  Test suite
+visualizations/         Charts
+RESULTS.md              Final results, comparison with the reference and self-evaluation
 Specs.md                Project requirements
 PLAN.md                 Implementation plan and technical decisions
 iteration_log.md        Measured results and decisions
@@ -197,7 +222,7 @@ iteration_log.md        Measured results and decisions
 - [x] 7a. Second score that accepts every chunk with the right answer
 - [x] 7b. A harder question set: several right chunks, several chunks needed, and staff wording
 - [x] 8. Cohere reranking and hybrid weight comparison
-- [ ] 9. Charts and write-up
+- [x] 9. Charts and write-up
 
 [`PLAN.md`](PLAN.md) covers each step in detail, and the [project spec](Specs.md) has the full requirements.
 

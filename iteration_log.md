@@ -10,6 +10,13 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 | 4 | Chunk the text four ways | N/A | 368 / 184 / 196 / 113 chunks | Keep all four for the grid |
 | 5 | Embed the chunks and build the FAISS indexes | N/A | 8 indexes, about $0.011 | Keep |
 | 6 | Write and check synthetic questions | N/A | 55 questions per config, about $0.30 | Keep |
+| 7 | Compare the three search methods | Average MRR: BM25 0.795, vector 0.801 | Hybrid 0.870 | Keep all three for the grid |
+| 8 | Full grid search | N/A | Best MRR 0.924, tied with 9 other rows | Keep as the grid winner |
+| 9 | Accept every right chunk | Best MRR 0.924 | 0.924, same winner | Report beside the main score |
+| 10 | Harder questions | N/A | Grid winner answers 34 of 50 | Use both sets |
+| 11 | Hybrid weight | 0.7: MRR 0.870 | No better weight | Keep 0.7 |
+| 12 | Reranking | Grid winner: MRR 0.924 | 0.979 | Add reranking |
+| 13 | Compare with the reference findings | N/A | 1 of 5 matches, 2 in part | Explain in `RESULTS.md` |
 
 ### Iteration 1: Switch the main PDF
 - **Date**: 2026-12-30
@@ -357,3 +364,20 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - The main set accepts one right chunk. 4 sentence_5 questions got worse there; for at least one of them, about when to wash hands, the chunk now ranked first also gives a good answer. Chunks ranked 11 to 20 were never judged in Iteration 9, so this was not corrected.
 - sentence_5 still returns more text in its top 5: about 728 tokens, against 281 for fixed_256 vector.
 - Only one reranker was tried.
+
+### Iteration 13: Compare with the reference findings
+- **Date**: 2027-01-02
+- **Change**: Checked the spec's five reference findings against the grid, with 95% intervals (`python -m scripts.reference_check`), and drew the six charts (`charts`).
+- **Hypothesis**: None to test. Differences would point to a bug or to a real difference.
+- **Result**: One finding matches, two match in part and two do not.
+
+  | Reference finding | Here | MRR |
+  |---|---|---|
+  | Smaller chunks win | Partly | Vector: 0.908 against 0.767. Hybrid: 0.897 against 0.869, could be chance. BM25: 0.786 against 0.856, could be chance |
+  | 3-small beats 3-large | No | Vector: 0.802 against 0.800, a tie |
+  | Vector far ahead of BM25 | Partly | fixed_256: 0.908 against 0.786. All configs: 0.801 against 0.795, a tie |
+  | Hybrid underperforms | No | 0.870 against 0.801 for vector, +0.037 to +0.101 |
+  | Perfect recall is possible | Yes | Recall@5 of 1.000 for sentence_5 hybrid |
+
+- **Decision**: Keep the results. The hybrid difference is explained by the rescaling problem that the spec describes, which Iteration 7 ruled out here. The others are most likely the different document and questions, which was not tested.
+- **Next step**: None planned. Open ideas are fewer misses on questions that need several chunks, a second document, and pdfplumber against pypdf on retrieval (Iteration 3).
