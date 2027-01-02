@@ -205,7 +205,6 @@ scripts/                One-off experiments
 tests/                  Test suite
 visualizations/         Charts
 RESULTS.md              Final results, comparison with the reference and self-evaluation
-Specs.md                Project requirements
 PLAN.md                 Implementation plan and technical decisions
 iteration_log.md        Measured results and decisions
 ```
@@ -224,7 +223,7 @@ iteration_log.md        Measured results and decisions
 - [x] 8. Cohere reranking and hybrid weight comparison
 - [x] 9. Charts and write-up
 
-[`PLAN.md`](PLAN.md) covers each step in detail, and the [project spec](Specs.md) has the full requirements.
+[`PLAN.md`](PLAN.md) covers each step in detail. "The spec" in these documents is the original assignment, which is not included here.
 
 ## Credits
 

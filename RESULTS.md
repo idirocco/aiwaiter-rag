@@ -52,7 +52,7 @@ The hard set has 50 questions. Each counts as answered only if every fact it nee
 
 ## Comparison with the reference findings
 
-From `python -m scripts.reference_check`. Changes are in MRR, with 95% intervals.
+The spec, which is the original assignment for this project, lists five findings from its own reference implementation. This compares them with ours, using `python -m scripts.reference_check`. Changes are in MRR, with 95% intervals.
 
 | Reference finding | Matches? | What we measured |
 |---|---|---|
