@@ -125,6 +125,18 @@ After reviewing them, run the best setups of the grid on those questions (paid, 
 python -m src.pipeline hard-search
 ```
 
+Compare weights of vector and keyword search in hybrid retrieval. Run `grid` and `hard` first. It only pays for embedding new questions, well under $0.01:
+
+```bash
+python -m src.pipeline alpha
+```
+
+Rerank the top 20 results of the best setups with a Cohere model and compare the scores with and without it. **This makes paid API calls**, about $0.04 for the textbook, and replies are cached:
+
+```bash
+python -m src.pipeline rerank
+```
+
 Run the tests:
 
 ```bash
@@ -158,6 +170,9 @@ src/
   pooled_judging.py     Second score that accepts every right chunk
   hard_questions.py     Writes and checks the harder question set
   hard_search.py        Runs the best setups on the harder questions
+  alpha_sweep.py        Compares hybrid weights
+  reranker.py           Cohere reranking, with its cache
+  rerank_comparison.py  Scores with and without reranking
   startup_checks.py     Setup checks that explain how to fix what is missing
   pipeline.py           Command-line entry point
 data/parser_facts.json  Facts used to score the parsers
@@ -181,7 +196,7 @@ iteration_log.md        Measured results and decisions
 - [x] 7. Metrics and the 24-experiment grid search
 - [x] 7a. Second score that accepts every chunk with the right answer
 - [x] 7b. A harder question set: several right chunks, several chunks needed, and staff wording
-- [ ] 8. Cohere reranking and hybrid weight comparison
+- [x] 8. Cohere reranking and hybrid weight comparison
 - [ ] 9. Charts and write-up
 
 [`PLAN.md`](PLAN.md) covers each step in detail, and the [project spec](Specs.md) has the full requirements.

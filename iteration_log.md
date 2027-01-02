@@ -309,3 +309,51 @@ Measured results only. MRR and Recall@K start once retrieval is built (Steps 6-7
 - With 15 to 19 questions of each kind, one question moves a score by 5 to 7 points.
 - A chunk counts as right only if it contains one of the quotes the judge found. Some misses may be right answers in other words: for "do we only check the food is safe right before it goes out", sentence_5 hybrid returned a passage that says to follow safety steps throughout preparation.
 - The top 3 were chosen on the main set, so another setup could be better on these questions.
+
+### Iteration 11: Hybrid weight
+- **Date**: 2027-01-02
+- **Change**: Tried four weights for vector search in hybrid (`python -m src.pipeline alpha`). The best weight is picked on the main questions, averaged over the eight hybrid setups, and then checked on the hard questions.
+- **Hypothesis**: The 0.7 used in the grid was a guess, so another weight may be better.
+- **Result**: Not supported. 0.7 has the best average, and 0.5 is almost the same.
+
+  | Weight of vector search | 0.3 | 0.5 | 0.7 | 0.9 |
+  |---|---:|---:|---:|---:|
+  | Main questions, MRR | 0.843 | 0.867 | 0.870 | 0.839 |
+  | Hard questions, fully answered | 0.598 | 0.660 | 0.682 | 0.700 |
+
+- **Decision**: Keep 0.7. No grid result changes.
+- **Next step**: Reranking.
+
+**Notes**
+- The best weight depends on the chunks: on the main questions it is 0.9 for both fixed_256 setups, 0.7 for sentence_5, 0.5 for semantic_300, and 0.5 or 0.3 for fixed_512.
+- fixed_256 with 3-large and 0.9 reaches an MRR of 0.925, the same as vector search alone (0.924).
+- On the hard questions 0.9 has the highest average. That is not a reason to switch: the weight was to be picked on the main set, and choosing it on the hard set would use up the check.
+
+### Iteration 12: Reranking
+- **Date**: 2027-01-02
+- **Change**: Cohere Rerank 5 Pro reordered the top 20 of the grid's best 3 setups and of the best BM25 setup (`rerank`). The plan named Rerank v3.5; 5 Pro is newer and costs about 20 times less for chunks this short.
+- **Hypothesis**: Reranking raises the scores, and helps most on the hard questions, where facts often sit just below the top 5.
+- **Result**: Every setup scores higher on both sets. BM25 gains the most.
+
+  | Setup | Main MRR | 95% of the change | Hard, fully answered | 95% of the change |
+  |---|---:|---:|---:|---:|
+  | fixed_256, 3-large, vector | 0.924 to 0.979 | +0.02 to +0.10 | 34 to 37 of 50 | -0.06 to +0.18 |
+  | fixed_256, 3-large, hybrid | 0.912 to 0.979 | +0.02 to +0.12 | 31 to 38 of 50 | +0.02 to +0.26 |
+  | sentence_5, 3-large, hybrid | 0.901 to 0.924 | -0.03 to +0.08 | 37 to 41 of 50 | -0.02 to +0.18 |
+  | fixed_512, BM25 | 0.856 to 0.964 | +0.05 to +0.18 | 26 to 36 of 50 | +0.10 to +0.32 |
+
+  For the grid winner, Recall@5 goes from 0.964 to 1.000, MAP from 0.924 to 0.979 and NDCG@5 from 0.932 to 0.984. Cost of the run: $0.043. A second run made no calls.
+- **Decision**: Add reranking to the grid winner. The grid result itself does not change.
+- **Next step**: Step 9, charts and write-up.
+
+**What it shows**
+- After reranking, the first search matters less. The two fixed_256 setups get identical main scores, and BM25 with reranking cannot be told apart from any of the other three on either set.
+- BM25 with reranking needs no embeddings. Reranking takes about 590 ms, and embedding a question with 3-large takes about 580 ms, so it answers about as fast as vector search alone. Vector search with reranking takes both, about 1.1 s. These times include the network.
+- Reranking costs $0.07 to $0.14 per 1,000 questions.
+- A reranker cannot add what the search missed. BM25 had every needed fact in its top 20 for 36 hard questions, and answers exactly 36 after reranking.
+- Questions that need several chunks stay hard: 5 of 16 for both fixed_256 setups, 6 for BM25 and 10 for sentence_5. The reranker scores each chunk alone, so nothing rewards covering both facts. For fixed_256 vector, 3 of these questions got worse.
+
+**Limits**
+- The main set accepts one right chunk. 4 sentence_5 questions got worse there; for at least one of them, about when to wash hands, the chunk now ranked first also gives a good answer. Chunks ranked 11 to 20 were never judged in Iteration 9, so this was not corrected.
+- sentence_5 still returns more text in its top 5: about 728 tokens, against 281 for fixed_256 vector.
+- Only one reranker was tried.

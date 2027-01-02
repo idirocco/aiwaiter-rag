@@ -23,7 +23,7 @@ QA_MODEL = "openai/gpt-oss-120b"
 JUDGE_MODEL = "anthropic/claude-haiku-5.5"
 # The hard set needs a stronger writer. Not a Claude model either, for the same reason.
 HARD_WRITER_MODEL = "openai/gpt-6.2-sol"
-RERANK_MODEL = "cohere/rerank-v3.5"
+RERANK_MODEL = "cohere/rerank-5-pro"
 
 # Grid: 4 chunking configs x 2 embedding models x 3 retrieval methods = 24 experiments
 PARSER = "pdfplumber"
@@ -52,6 +52,13 @@ EMBEDDING_BATCH_SIZE = 100
 EMBEDDING_WORKERS = 4
 RETRIEVAL_METHODS = ("bm25", "vector", "hybrid")
 HYBRID_ALPHA = 0.7  # weight of the vector score; BM25 gets the rest
+ALPHA_VALUES = (0.3, 0.5, 0.7, 0.9)  # compared by the alpha step
+
+# Reranking
+RERANK_CANDIDATES = 20  # search results the reranker reads for each question
+RERANK_PRICE = 0.05  # dollars per million tokens on OpenRouter, checked 2027-01-02; used only for the estimate
+RERANK_WORKERS = 4
+MAX_RERANK_COST = 0.25  # dollars per run
 
 # Evaluation
 QA_PER_CONFIG = 60

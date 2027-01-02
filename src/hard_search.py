@@ -43,12 +43,11 @@ def pick_setups():
     return list(dict.fromkeys([*ranked[:TOP_SETUPS], baseline]))
 
 
-def build_retriever(name, model, method, embed_query):
-    store = VectorStore.load(index_folder(name, model))
+def build_retriever(store, method, embed_query, alpha=config.HYBRID_ALPHA):
     if method == "bm25":
         return BM25Retriever(store.chunks)
     vector = VectorRetriever(store, embed_query)
-    return vector if method == "vector" else HybridRetriever(BM25Retriever(store.chunks), vector)
+    return vector if method == "vector" else HybridRetriever(BM25Retriever(store.chunks), vector, alpha)
 
 
 def score(ranked, facts, k=5):
@@ -65,28 +64,36 @@ def _interval(values):
     return np.percentile(np.array(values)[draws].mean(axis=1), [2.5, 97.5]).tolist()
 
 
-def search_hard_set(pdf_path, console=None):
-    console = console or Console()
-    questions = load_hard_questions()
-    setups = pick_setups()
+def right_chunks(pdf_path, questions, names):
+    """Return, for each question, {config name: [right chunk IDs of each fact]}."""
     document = parse(pdf_path)
-    places = Places(document.text, {name: chunk_document(document, config.CHUNKING_CONFIGS[name]) for name in {setup[0] for setup in setups}})
+    places = Places(document.text, {name: chunk_document(document, config.CHUNKING_CONFIGS[name]) for name in names})
     right = [places.right_chunks(question.facts) for question in questions]
     lost = [question.id for question, by_config in zip(questions, right) if not all(all(facts) for facts in by_config.values())]
     if lost:
         raise ValueError(f"no chunk holds a fact of these questions: {', '.join(lost)}. Run the hard step again.")
+    return right
 
-    texts = [question.question for question in questions]
-    models = {model for _, model, method in setups if method != "bm25"}
+
+def embed_questions(texts, models, console):
+    """Return {model: {question: vector}}, after showing what the new embeddings would cost."""
     estimate = {model: row for model, row in estimate_cost(texts).items() if model in models}
     print_estimate(estimate, console)
     if sum(dollars for _, _, dollars in estimate.values()) > config.MAX_EMBEDDING_COST:
         raise ValueError(f"the estimate is over MAX_EMBEDDING_COST (${config.MAX_EMBEDDING_COST:.2f}).")
-    vectors = {model: dict(zip(texts, embed_texts(texts, model)[0])) for model in sorted(models)}
+    return {model: dict(zip(texts, embed_texts(texts, model)[0])) for model in sorted(models)}
+
+
+def search_hard_set(pdf_path, console=None):
+    console = console or Console()
+    questions = load_hard_questions()
+    setups = pick_setups()
+    right = right_chunks(pdf_path, questions, {name for name, *_ in setups})
+    vectors = embed_questions([question.question for question in questions], {model for _, model, method in setups if method != "bm25"}, console)
 
     results = {}
     for name, model, method in setups:
-        retriever = build_retriever(name, model, method, vectors.get(model, {}).get)
+        retriever = build_retriever(VectorStore.load(index_folder(name, model)), method, vectors.get(model, {}).get)
         rows = []
         for question, by_config in zip(questions, right):
             ranked = [chunk.id for chunk, _ in retriever.search(question.question, TOP_K)]

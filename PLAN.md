@@ -46,7 +46,7 @@ Documents are never mixed. The menu is an optional separate run after Step 9, wi
 | Embeddings | `openai` SDK pointed at OpenRouter | Both `text-embedding-3-*` models are listed there; LiteLLM not needed |
 | QA model | `openai/gpt-oss-120b` | Cheap, supports structured output. The spec's free `deepseek-r1-0528` is no longer listed |
 | Judge | `anthropic/claude-haiku-5.5` | Different model family; same judge as your resume-coach project |
-| Reranker | `cohere/rerank-v3.5` via OpenRouter `/api/v1/rerank` | No Cohere account needed |
+| Reranker | `cohere/rerank-5-pro` via OpenRouter `/api/v1/rerank` | No Cohere account needed |
 
 All of these are constants in `src/config.py`.
 
@@ -160,11 +160,11 @@ A separate test of 60 harder questions, run before Step 8 because the main set i
 **Check:** every fact is found in at least one chunk of every config, or the question is dropped from all; you review every question; results are reported beside the main grid, never mixed with it. **Result: 58 questions passed the checks and 50 passed the review** (15 repeated, 16 several chunks, 19 staff wording).
 
 ### Step 8: Reranking and alpha
-- Rerank the best config's top 20, keep 10, and report the change in MRR, Recall@K, MAP, latency and cost.
+- Rerank the top 20 of the grid's best 3 setups and the best BM25 setup, keep 10, and report the change in MRR, Recall@K, MAP, latency and cost.
 - Sweep alpha over 0.3, 0.5, 0.7, 0.9 on the main set, then check the best value on the hard set. Report it separately: tuning on the evaluation set is optimistic, so it does not replace the grid result.
 - Score reranking on both the main set and the hard set.
 
-**Check:** with/without table saved to `output/rerank_comparison.json`.
+**Check:** with/without table saved to `output/rerank_comparison.json`, and the alpha table to `output/alpha_sweep.json`. **Result: alpha stays at 0.7; reranking raises every setup, and BM25 the most.**
 
 ### Step 9: Charts and write-up
 - The spec's six PNGs in `visualizations/`.
