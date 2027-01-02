@@ -1,4 +1,4 @@
-"""Draw the blog post charts into blog/images/. Run after `pool` and `hard-search`: python -m scripts.blog_charts"""
+"""Draw the blog post charts into blog/images/. Run after `pool`, `hard-search` and `rerank`: python -m scripts.blog_charts"""
 
 import json
 from statistics import mean
@@ -236,6 +236,44 @@ def text_amount_chart(model="text-embedding-3-large", most=15):
     _save(figure, "same-amount-of-text.png")
 
 
+def rerank_chart():
+    """Show the hard questions answered with and without reranking, and the most that reranking could reach."""
+    labels = {
+        experiment_id(name, model, method): _label(name, model, method)
+        for model in EMBEDDING_DIMENSIONS for name in CHUNKING_CONFIGS for method in RETRIEVAL_METHODS
+    }
+    setups = json.loads((OUTPUT_DIR / "rerank_comparison.json").read_text(encoding="utf-8"))["setups"]
+    questions = load_hard_questions()
+    names = {key: name for model in EMBEDDING_DIMENSIONS for name in CHUNKING_CONFIGS for method in RETRIEVAL_METHODS for key in [experiment_id(name, model, method)]}
+    document = parse(find_pdf())
+    places = Places(document.text, {name: chunk_document(document, CHUNKING_CONFIGS[name]) for name in {names[row["experiment_id"]] for row in setups}})
+    right = [places.right_chunks(question.facts) for question in questions]
+
+    def answered(row, when, k):
+        pairs = zip(row["hard"]["retrieved"][when], right, strict=True)
+        return sum(score(ranked, by_config[names[row["experiment_id"]]], k)["answered"] for ranked, by_config in pairs)
+
+    rows = [(labels[row["experiment_id"]], answered(row, "without", 5), answered(row, "with", 5), answered(row, "without", 20)) for row in setups]
+    rows.sort(key=lambda row: row[1] - row[2])  # biggest gain first
+    figure, axes = _figure("Keyword search gained the most from reranking", f"Hard questions fully answered by the top 5, out of {len(questions)}", 3.6, 0.33)
+    figure.subplots_adjust(top=0.66, bottom=0.12)
+    axes.set(xlim=(24, 45), ylim=(len(rows) - 0.5, -0.6))
+    axes.yaxis.set_ticks(range(len(rows)), [row[0] for row in rows], color=TEXT)
+    axes.xaxis.set_ticks([25, 30, 35, 40, 45])
+    axes.grid(axis="x", color=GRID, linewidth=0.8)
+    before, after, limit = zip(*(row[1:] for row in rows))
+    at = range(len(rows))
+    axes.hlines(at, before, after, color=MUTED, linewidth=2, zorder=2)
+    axes.scatter(before, at, s=70, color="#9a9a9a", edgecolor="white", linewidth=1.5, zorder=3, label="Search only")
+    axes.scatter(after, at, s=70, color=BLUE, edgecolor="white", linewidth=1.5, zorder=4, label="With reranking")
+    axes.scatter(limit, at, s=260, marker="|", color=TEXT, linewidth=1.8, zorder=3, label="Most it could reach")
+    for y, (old, new) in enumerate(zip(before, after)):
+        axes.annotate(f"{old:.0f}", (old, y), xytext=(-9, 0), textcoords="offset points", ha="right", va="center", color=SECONDARY, fontsize=10)
+        axes.annotate(f"{new:.0f}", (new, y), xytext=(0, 8), textcoords="offset points", ha="center", color=TEXT, fontsize=10, fontweight="bold")
+    figure.legend(loc="upper left", bbox_to_anchor=(0.015, 0.81), ncols=3, frameon=False, labelcolor=TEXT, fontsize=10, handletextpad=0.2)
+    _save(figure, "reranking-gains.png")
+
+
 if __name__ == "__main__":
     rejection_chart()
     chunk_size_chart()
@@ -243,3 +281,4 @@ if __name__ == "__main__":
     grid_chart()
     pooled_chart()
     text_amount_chart()
+    rerank_chart()
